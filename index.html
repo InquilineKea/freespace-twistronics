@@ -1,0 +1,1494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Freespace Twistronics Lab · Moiré Optical Skyrmion Simulator</title>
+<meta name="description" content="Interactive simulation of freespace twistronics: twist two lattices of optical polarization skyrmions into moiré supertopologies (skyrmion bags, clusters, quasicrystals), measure skyrmion numbers and watch them self-heal during propagation.">
+<meta name="keywords" content="twistronics, moiré, structured light, optical skyrmion, skyrmionium, skyrmion bag, quasicrystal, Stokes vector, Poincaré sphere, spatial light modulator, self-healing beam">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://inquilinekea.github.io/freespace-twistronics/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Freespace Twistronics Lab">
+<meta property="og:title" content="Freespace Twistronics Lab · Moiré Optical Skyrmion Simulator">
+<meta property="og:description" content="Interactive simulation of freespace twistronics: twist two lattices of optical polarization skyrmions into moiré supertopologies (skyrmion bags, clusters, quasicrystals), measure skyrmion numbers and watch them self-heal during propagation.">
+<meta property="og:url" content="https://inquilinekea.github.io/freespace-twistronics/">
+<meta property="og:image" content="https://inquilinekea.github.io/freespace-twistronics/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Moiré polarization texture of two twisted optical skyrmion lattices at 13.2 degrees, with one skyrmion bag highlighted">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Freespace Twistronics Lab · Moiré Optical Skyrmion Simulator">
+<meta name="twitter:description" content="Interactive simulation of freespace twistronics: twist two lattices of optical polarization skyrmions into moiré supertopologies (skyrmion bags, clusters, quasicrystals), measure skyrmion numbers and watch them self-heal during propagation.">
+<meta name="twitter:image" content="https://inquilinekea.github.io/freespace-twistronics/og-image.png">
+<meta name="theme-color" content="#0a0d14" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f1f3f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Freespace Twistronics Lab",
+  "url": "https://inquilinekea.github.io/freespace-twistronics/",
+  "description": "Interactive simulation of freespace twistronics: twist two lattices of optical polarization skyrmions into moiré supertopologies (skyrmion bags, clusters, quasicrystals), measure skyrmion numbers and watch them self-heal during propagation.",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any modern web browser",
+  "isAccessibleForFree": true,
+  "image": "https://inquilinekea.github.io/freespace-twistronics/og-image.png",
+  "keywords": "twistronics, moiré, structured light, optical skyrmion, skyrmionium, skyrmion bag, quasicrystal, Stokes vector, Poincaré sphere, spatial light modulator, self-healing beam",
+  "about": [
+    {
+      "@type": "Thing",
+      "name": "Twistronics"
+    },
+    {
+      "@type": "Thing",
+      "name": "Structured light"
+    },
+    {
+      "@type": "Thing",
+      "name": "Optical skyrmion"
+    },
+    {
+      "@type": "Thing",
+      "name": "Moiré pattern"
+    },
+    {
+      "@type": "Thing",
+      "name": "Topological photonics"
+    }
+  ],
+  "isBasedOn": {
+    "@type": "ScholarlyArticle",
+    "name": "Freespace twistronics for optical supertopologies",
+    "author": [
+      {
+        "@type": "Person",
+        "name": "Vasu Dev"
+      },
+      {
+        "@type": "Person",
+        "name": "Yijie Shen"
+      }
+    ],
+    "isPartOf": {
+      "@type": "Periodical",
+      "name": "Light: Science & Applications"
+    },
+    "sameAs": [
+      "https://doi.org/10.1038/s41377-026-02533-w",
+      "https://arxiv.org/abs/2511.06728"
+    ]
+  }
+}
+</script>
+<style>
+/* Base reset that the Claude artifact host normally supplies. */
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<noscript><p style="padding:16px;font:15px sans-serif">The simulations on this page run in JavaScript. Enable it to twist the light lattices; the explanations below still read without it.</p></noscript>
+<style>
+/* Layout: an optical bench. The polarization map is the instrument stage, the control rack sits beside it,
+   and the later stations (beam path, atlas, propagation) follow the light down the page. */
+:root{
+  --bg:#f1f3f7; --surface:#ffffff; --surface-2:#e8ecf3; --line:#d3d9e4; --fg:#121826; --muted:#566075;
+  --accent:#9a5c00; --accent-ink:#ffffff; --accent-wash:rgba(154,92,0,.09);
+  --series-2:#2a63d4; --series-3:#0f8a72;
+  --cm-mid:246,247,250; --cm-arrow:22,28,44; --cm-accent:226,140,10;
+  --display:"Space Grotesk","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Helvetica Neue","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a0d14; --surface:#111622; --surface-2:#182031; --line:#273044; --fg:#e6e9f1; --muted:#8f99ad;
+    --accent:#f1b445; --accent-ink:#1a1204; --accent-wash:rgba(241,180,69,.10);
+    --series-2:#78a2ff; --series-3:#43c9a8;
+    --cm-mid:14,17,26; --cm-arrow:236,239,246; --cm-accent:255,186,64; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a0d14; --surface:#111622; --surface-2:#182031; --line:#273044; --fg:#e6e9f1; --muted:#8f99ad;
+  --accent:#f1b445; --accent-ink:#1a1204; --accent-wash:rgba(241,180,69,.10);
+  --series-2:#78a2ff; --series-3:#43c9a8;
+  --cm-mid:14,17,26; --cm-arrow:236,239,246; --cm-accent:255,186,64; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:400 15px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1220px;margin-inline:auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.012em}
+h1{font-size:clamp(36px,5.4vw,58px);font-weight:600;line-height:1}
+h2{font-size:clamp(24px,3vw,31px);font-weight:600;line-height:1.1}
+h3{font-size:16.5px;font-weight:600;line-height:1.25}
+p{margin:0}
+a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:3px}
+sub,sup{font-size:.72em;line-height:0}
+.eyebrow{font:500 11.5px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.masthead{padding-block:40px 26px;display:grid;gap:16px}
+.lede{font-size:17px;max-width:70ch}
+.cite{font-size:13px;color:var(--muted);max-width:90ch}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px 18px;font:500 12.5px/1 var(--mono)}
+nav.toc a{text-decoration:none;color:var(--muted);padding-block:4px}
+nav.toc a:hover{color:var(--fg)}
+section{padding-block:46px;border-top:1px solid var(--line)}
+section#simulator{padding-top:28px}
+.sec-head{display:grid;gap:10px;margin-bottom:24px;max-width:74ch}
+.sec-head p{color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* bench */
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px);gap:28px;align-items:start}
+@media (max-width:920px){.bench{grid-template-columns:minmax(0,1fr)}}
+.stage{display:grid;gap:10px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 12.5px/1 var(--mono);padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip b{font-weight:400;color:var(--muted);margin-right:6px}
+.chip.hl{border-color:var(--accent);background:var(--accent-wash)}
+.viewport{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.viewport canvas{display:block;width:100%;height:auto;aspect-ratio:1/1;cursor:crosshair;touch-action:manipulation}
+.status{font:400 12px/1.45 var(--mono);color:var(--muted);display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.legend{display:flex;align-items:center;gap:10px;font:400 12px/1.2 var(--mono);color:var(--muted)}
+.legend .bar{flex:1;height:9px;border-radius:5px;min-width:60px;border:1px solid var(--line)}
+.rack{display:grid;gap:20px;min-width:0}
+.group{display:grid;gap:8px}
+.label{font:500 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:10px}
+.label output{letter-spacing:0;text-transform:none;color:var(--fg);font-size:12.5px;font-variant-numeric:tabular-nums}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg label{font:500 13px/1 var(--body);padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;user-select:none}
+.seg label:hover{border-color:var(--muted)}
+.seg input:checked+label{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.seg input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+.row{display:flex;gap:10px;align-items:center}
+.num{width:92px;font:500 13px var(--mono);padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.preset{font:500 12.5px/1 var(--mono);padding:7px 9px;border-radius:8px;border:1px dashed var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.preset:hover{border-color:var(--muted)}
+.preset[aria-pressed="true"]{border-style:solid;border-color:var(--accent);background:var(--accent-wash)}
+.btn{font:500 13px/1 var(--body);padding:9px 13px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.check{display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer}
+.check input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+.probe{border:1px solid var(--accent);background:var(--accent-wash);border-radius:12px;padding:14px 15px;display:grid;gap:9px}
+.probe .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.probe .big{font:500 34px/1 var(--mono);font-variant-numeric:tabular-nums}
+.probe .sub{font:400 12.5px/1.55 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.probe p{font-size:13.5px;line-height:1.5}
+details.adv summary{cursor:pointer;font:500 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-block:4px}
+details.adv[open] summary{margin-bottom:12px}
+details.adv .group+.group{margin-top:14px}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.45}
+
+/* beam path */
+.path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+@media (max-width:920px){.path{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.path{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;display:grid;gap:9px;align-content:start;min-width:0}
+figure canvas{width:100%;height:auto;aspect-ratio:1/1;border:1px solid var(--line);border-radius:10px;display:block;background:var(--surface)}
+figcaption{display:grid;gap:5px;font-size:13.5px;line-height:1.5}
+.step{font:500 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.eq{font:400 12.5px/1.5 var(--mono);color:var(--muted)}
+
+/* atlas */
+.atlas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:1020px){.atlas{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px;display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:start}
+.card canvas{width:112px;height:112px;border-radius:8px;display:block}
+.card .meta{display:grid;gap:5px;min-width:0}
+.card .ang{font:600 22px/1 var(--display);display:flex;align-items:baseline;gap:8px}
+.card .tag{font:500 11px/1 var(--mono);color:var(--muted);letter-spacing:.06em}
+.card .nm{font-weight:600;font-size:14px;line-height:1.3}
+.card .pp{font-size:12.5px;color:var(--muted);line-height:1.45}
+.card .sig{font:400 11.5px/1.3 var(--mono);color:var(--muted)}
+.card .btn{justify-self:start;padding:7px 10px;font-size:12.5px;margin-top:3px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:14px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+tbody tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);white-space:nowrap;font-size:13px}
+.linkbtn{font:500 13px var(--body);color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.subhead{margin:34px 0 14px;display:grid;gap:6px}
+.subhead p{color:var(--muted);max-width:72ch}
+
+/* materials, propagation */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:start}
+@media (max-width:880px){.two{grid-template-columns:minmax(0,1fr)}}
+.col{display:grid;gap:14px;min-width:0}
+.prop{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:30px;align-items:start}
+@media (max-width:980px){.prop{grid-template-columns:minmax(0,1fr)}}
+canvas.plot{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+canvas.square{aspect-ratio:1/1;cursor:crosshair}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;font:400 12.5px/1.45 var(--mono);margin:0;font-variant-numeric:tabular-nums}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+.progress{font:400 12px var(--mono);color:var(--muted);min-height:1.4em}
+.track{display:grid;gap:4px;font:400 12.5px/1.45 var(--mono)}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;vertical-align:-1px}
+
+/* applications */
+.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 34px}
+@media (max-width:720px){.apps{grid-template-columns:minmax(0,1fr)}}
+.app{border-top:2px solid var(--fg);padding-top:13px;display:grid;gap:8px;align-content:start}
+.app p{color:var(--muted);font-size:14.5px}
+.app .status-tag{font:500 11px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+
+/* model */
+.eqblock{font:400 13px/1.75 var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto}
+.notes{display:grid;gap:10px;font-size:14px;color:var(--muted);padding-left:18px;margin:0}
+.notes li::marker{color:var(--accent)}
+footer{padding-block:30px 46px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<header class="wrap masthead">
+  <p class="eyebrow">Structured light · Moiré topology · Interactive model</p>
+  <h1>Freespace Twistronics</h1>
+  <p class="lede">Twisted graphene gets its strange electronics from a moiré pattern between two atomic lattices. Dev and Shen build the same moiré out of laser light: two lattices of polarization skyrmions, twisted against each other in free space, interfere into <strong>supertopologies</strong> such as skyrmionium bags, skyrmion clusters and a 12-fold quasicrystal. This page computes those fields from the paper's equations so you can twist them yourself.</p>
+  <p class="cite">Based on V. Dev &amp; Y. Shen, “Freespace twistronics for optical supertopologies”, <i>Light: Science &amp; Applications</i> (2026), <a href="https://doi.org/10.1038/s41377-026-02533-w" target="_blank" rel="noopener">doi:10.1038/s41377-026-02533-w</a> · preprint <a href="https://arxiv.org/abs/2511.06728" target="_blank" rel="noopener">arXiv:2511.06728</a> · coverage in <a href="https://www.nanotechnologyworld.org/post/twistronics-meets-new-dimensions-magic-twist-of-structured-light-for-moir%C3%A9-supertopologies" target="_blank" rel="noopener">Nanotechnology World</a>.</p>
+  <nav class="toc" aria-label="Sections">
+    <a href="#simulator">Simulator</a><a href="#path">Building a light lattice</a><a href="#atlas">Supertopology atlas</a><a href="#materials">Graphene vs light</a><a href="#propagation">Propagation &amp; self-healing</a><a href="#applications">Applications</a><a href="#model">Model notes</a>
+  </nav>
+</header>
+
+<main class="wrap">
+<section id="simulator" aria-label="Moiré supertopology simulator">
+  <div class="bench">
+    <div class="stage">
+      <div class="chips" id="chips"></div>
+      <div class="viewport"><canvas id="main" width="800" height="800" tabindex="0" aria-label="Polarization texture map. Click a domain to measure its skyrmion number."></canvas></div>
+      <div class="legend" id="legend"></div>
+      <div class="status"><span id="hover">Hover the map to read the local Stokes vector.</span><span id="perf"></span></div>
+    </div>
+    <aside class="rack" aria-label="Controls">
+      <div class="group">
+        <div class="label">Elementary lattice</div>
+        <div class="seg" role="radiogroup" aria-label="Elementary lattice">
+          <input type="radio" name="lat" id="lat6" value="6" checked><label for="lat6">C6 skyrmionium</label>
+          <input type="radio" name="lat" id="lat4" value="4"><label for="lat4">C4 skyrmion</label>
+          <input type="radio" name="lat" id="lat3" value="3"><label for="lat3">C3 meron</label>
+        </div>
+      </div>
+      <div class="group">
+        <div class="label"><span>Twist angle θ</span><output id="thetaOut">13.20°</output></div>
+        <div class="row"><input type="range" id="theta" min="0" max="60" step="0.01" value="13.2" aria-label="Twist angle in degrees"><input class="num" type="number" id="thetaNum" min="0" max="60" step="0.01" value="13.2" aria-label="Twist angle value"></div>
+        <div class="presets" id="presets"></div>
+        <div class="btns"><button class="btn primary" id="sweep" type="button">Play SLM twist sweep</button><button class="btn" id="probeCenter" type="button">Probe centre</button></div>
+      </div>
+      <div class="probe" id="probeBox" aria-live="polite"></div>
+      <div class="group">
+        <div class="label">Display</div>
+        <div class="seg" role="radiogroup" aria-label="Display quantity">
+          <input type="radio" name="mode" id="m-sz" value="sz" checked><label for="m-sz">S<sub>z</sub></label>
+          <input type="radio" name="mode" id="m-spin" value="spin"><label for="m-spin">Spin texture</label>
+          <input type="radio" name="mode" id="m-q" value="q"><label for="m-q">Skyrmion density</label>
+          <input type="radio" name="mode" id="m-int" value="int"><label for="m-int">Intensity</label>
+          <input type="radio" name="mode" id="m-rcp" value="rcp"><label for="m-rcp">RCP field</label>
+          <input type="radio" name="mode" id="m-lcp" value="lcp"><label for="m-lcp">LCP phase</label>
+          <input type="radio" name="mode" id="m-fft" value="fft"><label for="m-fft">S<sub>z</sub> spectrum</label>
+        </div>
+        <label class="check"><input type="checkbox" id="arrows"> In-plane Stokes arrows (S₁, S₂)</label>
+        <div class="label"><span>Field of view</span><output id="fovOut">±6 Λ</output></div>
+        <input type="range" id="fov" min="2" max="16" step="0.5" value="6" aria-label="Field of view half-width">
+      </div>
+      <details class="adv">
+        <summary>Beam parameters</summary>
+        <div class="group"><div class="label"><span>LCP topological charge m</span><output id="mOut">1</output></div><input type="range" id="m" min="-3" max="3" step="1" value="1"></div>
+        <div class="group"><div class="label"><span>Amplitude ratio A<sub>2</sub>/A<sub>1</sub></span><output id="ampOut">1.00</output></div><input type="range" id="amp" min="0.25" max="3" step="0.01" value="1"></div>
+        <div class="group"><div class="label"><span>RCP–LCP phase θ<sub>0</sub> (helicity)</span><output id="th0Out">0°</output></div><input type="range" id="th0" min="0" max="360" step="1" value="0"></div>
+        <div class="group"><div class="label"><span>Second-lattice weight</span><output id="w2Out">1.00</output></div><input type="range" id="w2" min="0" max="1" step="0.01" value="1"></div>
+        <div class="group"><div class="label"><span>Null correction δ (added to LCP)</span><output id="dOut">0.00</output></div><input type="range" id="delta" min="0" max="0.3" step="0.005" value="0"></div>
+        <p class="hint">Weight 0 shows the elementary lattice alone. θ<sub>0</sub> rotates every in-plane Stokes arrow by the same angle, turning Néel-type textures into Bloch-type ones without changing any skyrmion number. The paper adds a small δ to the LCP field to lift intensity nulls in the C4 case.</p>
+      </details>
+    </aside>
+  </div>
+</section>
+
+<section id="path">
+  <div class="sec-head">
+    <p class="eyebrow">Station 1</p>
+    <h2>Building one topological light lattice</h2>
+    <p>Each lattice starts as N Gaussian spots on a ring in the Fourier plane, which is what the spatial light modulator writes. A lens turns every spot into a plane wave tilted by the same angle. The panels follow the beam for the current settings, including the twist.</p>
+  </div>
+  <div class="path">
+    <figure><canvas id="p1" width="300" height="300"></canvas><figcaption><span class="step">1 · Fourier plane (SLM)</span><span>Beamlets sit on one ring. Filled dots are lattice A, ringed dots are the twisted lattice B; colour is each beamlet's LCP phase.</span><span class="eq">(α<sub>j</sub>, β<sub>j</sub>) = γ(cos δ<sub>j</sub>, sin δ<sub>j</sub>), δ<sub>j</sub> = π(2j−1)/N</span></figcaption></figure>
+    <figure><canvas id="p2" width="300" height="300"></canvas><figcaption><span class="step">2 · RCP: binary phase</span><span>The right-circular waves all share one phase, so their sum is a real field. Its sign flips across nodal lines (amber vs blue = phase 0 vs π).</span><span class="eq">E<sub>R</sub> = A<sub>1</sub> Σ<sub>j</sub> e<sup>i k<sub>j</sub>·r</sup></span></figcaption></figure>
+    <figure><canvas id="p3" width="300" height="300"></canvas><figcaption><span class="step">3 · LCP: helical phase</span><span>The left-circular waves step their phase by m·2π/N around the ring, so their sum is a lattice of optical vortices. Hue is phase, brightness is amplitude.</span><span class="eq">E<sub>L</sub> = A<sub>2</sub>e<sup>iθ<sub>0</sub></sup> Σ<sub>j</sub> e<sup>iφ<sub>j</sub></sup> e<sup>i k<sub>j</sub>·r</sup>, φ<sub>j</sub> = m·2π(j−1)/N</span></figcaption></figure>
+    <figure><canvas id="p4" width="300" height="300"></canvas><figcaption><span class="step">4 · Stokes texture</span><span>Adding the two orthogonal polarizations gives a Stokes vector that wraps the Poincaré sphere. White is S<sub>z</sub> = +1 (RCP), black is −1 (LCP), hue is the in-plane direction.</span><span class="eq">S = (2 Re E<sub>R</sub>*E<sub>L</sub>, 2 Im E<sub>R</sub>*E<sub>L</sub>, |E<sub>R</sub>|²−|E<sub>L</sub>|²) / S<sub>0</sub></span></figcaption></figure>
+  </div>
+</section>
+
+<section id="atlas">
+  <div class="sec-head">
+    <p class="eyebrow">Station 2</p>
+    <h2>Supertopology atlas</h2>
+    <p>The twist angles studied in the paper, computed here from scratch. “Open in simulator” loads the angle and runs the topology probe on a characteristic structure. The probe counts skyrmions inside one wall-bounded domain, which is not always the same grouping as the paper's per-supercell counts. Σ is the coincidence-site index of the two lattices: the moiré is exactly periodic when one exists.</p>
+  </div>
+  <div class="atlas" id="atlasGrid"></div>
+  <div class="subhead">
+    <h3>Topology glossary</h3>
+    <p>The skyrmion number N<sub>sk</sub> = (1/4π)∬ S·(∂<sub>x</sub>S × ∂<sub>y</sub>S) dx dy counts how many times the Stokes vector wraps the Poincaré sphere inside a region.</p>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Texture</th><th>What it is</th><th>N<sub>sk</sub></th><th>Where to see it</th></tr></thead>
+      <tbody>
+        <tr><td>Skyrmion</td><td>The Stokes vector points north at the core and south at the rim, covering the sphere once.</td><td class="n">±1</td><td><button class="linkbtn" data-see="4,0,0,0">C4 lattice cell</button></td></tr>
+        <tr><td>Meron</td><td>Half a skyrmion: a pole at the core, the equator at the rim.</td><td class="n">±½</td><td><button class="linkbtn" data-see="3,0,-3.2,-1.6">C3 lattice</button></td></tr>
+        <tr><td>Skyrmionium</td><td>A skyrmion nested inside one of opposite sign, so the two cancel.</td><td class="n">0</td><td><button class="linkbtn" data-see="6,0,0,0">C6 lattice</button></td></tr>
+        <tr><td>Skyrmion bag</td><td>n skyrmions enclosed by one bag of opposite polarity.</td><td class="n">|N| = n − 1</td><td><button class="linkbtn" data-see="6,13.2,0.5,0">C6 at 13.2°</button></td></tr>
+        <tr><td>Target skyrmion</td><td>n rings nested around a common centre.</td><td class="n">[1+(−1)<sup>n</sup>]/2</td><td><button class="linkbtn" data-see="6,27.8,1.3,0">C6 at 27.8°</button></td></tr>
+        <tr><td>Skyrmion cluster</td><td>Several skyrmions grouped inside one wall, often petal-shaped.</td><td class="n">n</td><td><button class="linkbtn" data-see="6,21.8,1.0,0">C6 at 21.8°</button></td></tr>
+        <tr><td>Supertopological quasicrystal</td><td>Long-range rotational order with no repeating cell.</td><td class="n">local</td><td><button class="linkbtn" data-see="6,30,1.6,0">C6 at 30°</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="materials">
+  <div class="sec-head">
+    <p class="eyebrow">Station 3</p>
+    <h2>The same moiré, in graphene and in light</h2>
+    <p>Two honeycomb sheets rotated by θ beat into a superlattice with period L = a / (2 sin(θ/2)). In graphene, a = 0.246 nm, and near the magic angle of about 1.1° the electronic bands flatten. That produces correlated insulating states and superconductivity. Changing θ means building a new sample.</p>
+  </div>
+  <div class="two">
+    <div class="col">
+      <canvas id="gcv" class="plot square" width="640" height="640" aria-label="Two graphene lattices twisted by the chosen angle"></canvas>
+      <div class="label"><span>Graphene twist θ</span><output id="gOut">1.08°</output></div>
+      <input type="range" id="gtheta" min="0.5" max="15" step="0.01" value="1.08" aria-label="Graphene twist angle">
+      <div class="btns"><button class="btn" id="gMagic" type="button">Magic angle ≈ 1.08°</button><button class="btn" id="g5" type="button">5°</button><button class="btn" id="g13" type="button">13.2° (light preset)</button></div>
+    </div>
+    <div class="col">
+      <dl class="kv" id="gkv"></dl>
+      <div class="tbl">
+        <table style="min-width:520px">
+          <thead><tr><th></th><th>Twisted bilayer graphene</th><th>Freespace twistronics</th></tr></thead>
+          <tbody>
+            <tr><td>Lattice</td><td>Carbon atoms, a = 0.246 nm</td><td>Polarization skyrmions, spaced by about Λ = 2π/k<sub>⊥</sub></td></tr>
+            <tr><td>Coupling</td><td>Electrons hopping between layers</td><td>Interference of 2N plane waves</td></tr>
+            <tr><td>Twist</td><td>Fixed when the sheets are stacked</td><td>A hologram on the SLM, rewritten in a fraction of a second</td></tr>
+            <tr><td>Emerges</td><td>Flat bands, correlated insulators, superconductivity</td><td>Skyrmion bags, clusters, nested targets, quasicrystals</td></tr>
+            <tr><td>Special angles</td><td>Magic angle ≈ 1.1°</td><td>Commensurate angles such as 13.2°, 21.8°, 27.8°; 30° gives a quasicrystal</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="propagation">
+  <div class="sec-head">
+    <p class="eyebrow">Station 4</p>
+    <h2>Propagation: nondiffracting and self-healing</h2>
+    <p>Every beamlet sits on the same Fourier ring, so every plane wave has the same axial wavenumber k<sub>z</sub> = √(k² − k<sub>⊥</sub>²). The pattern repeats itself at every z inside the overlap region, and only the overall phase advances. The paper measured unchanged size and topology from z = 0 to 50 cm. Put an opaque disk on a skyrmion and the tilted waves fill its shadow back in after a short distance. This station solves the full angular-spectrum propagation on a 512 × 512 grid using the lattice and twist from the simulator.</p>
+  </div>
+  <div class="prop">
+    <div class="col">
+      <canvas id="ptrans" class="plot square" width="616" height="616" aria-label="Transverse Stokes map at the chosen distance. Click to add or remove an obstacle."></canvas>
+      <div class="label"><span>Distance z</span><output id="zOut">3.0 cm</output></div>
+      <input type="range" id="pz" min="0" max="60" step="0.25" value="3" aria-label="Propagation distance in centimetres">
+      <div class="track" id="trackNow"></div>
+      <div class="group">
+        <div class="label">Map</div>
+        <div class="seg" role="radiogroup" aria-label="Propagation map quantity">
+          <input type="radio" name="pview" id="pv-sz" value="sz" checked><label for="pv-sz">S<sub>z</sub></label>
+          <input type="radio" name="pview" id="pv-spin" value="spin"><label for="pv-spin">Spin texture</label>
+          <input type="radio" name="pview" id="pv-int" value="int"><label for="pv-int">Intensity</label>
+        </div>
+      </div>
+      <p class="hint">Click the map to drop an opaque disk at z = 0, or click a disk to remove it. Dashed circles mark the disks; the coloured outline is the structure being tracked.</p>
+    </div>
+    <div class="col">
+      <canvas id="pside" class="plot" width="680" height="280" aria-label="Side view of S_z along y = 0 versus z"></canvas>
+      <canvas id="pchart" class="plot" width="680" height="260" aria-label="Skyrmion number of tracked structures versus z"></canvas>
+      <div class="progress" id="pprog"></div>
+      <div class="two" style="gap:20px">
+        <div class="col">
+          <div class="group">
+            <div class="label">Obstacles at z = 0</div>
+            <div class="seg" role="radiogroup" aria-label="Obstacle preset">
+              <input type="radio" name="obs" id="ob0" value="0"><label for="ob0">None</label>
+              <input type="radio" name="obs" id="ob1" value="1" checked><label for="ob1">Centre</label>
+              <input type="radio" name="obs" id="ob2" value="2"><label for="ob2">Two disks</label>
+            </div>
+          </div>
+          <div class="group">
+            <div class="label"><span>Disk diameter D</span><output id="dOutP">300 µm</output></div>
+            <input type="range" id="pD" min="100" max="700" step="10" value="300" aria-label="Disk diameter in micrometres">
+          </div>
+        </div>
+        <div class="col">
+          <div class="group">
+            <div class="label">Fourier spectrum</div>
+            <div class="seg" role="radiogroup" aria-label="Fourier spectrum">
+              <input type="radio" name="spec" id="sp-i" value="ideal" checked><label for="sp-i">One ring</label>
+              <input type="radio" name="spec" id="sp-j" value="jitter"><label for="sp-j">Jittered ring ±8%</label>
+            </div>
+          </div>
+          <div class="group">
+            <div class="label"><span>Helicity drift Δβ</span><output id="dbOut">0 rad/m</output></div>
+            <input type="range" id="pdb" min="0" max="30" step="0.5" value="0" aria-label="Relative RCP-LCP phase drift in radians per metre">
+          </div>
+        </div>
+      </div>
+      <dl class="kv" id="pkv"></dl>
+    </div>
+  </div>
+</section>
+
+<section id="applications">
+  <div class="sec-head">
+    <p class="eyebrow">Station 5</p>
+    <h2>Where supertopologies could be used</h2>
+    <p>The article lists these directions. The paper itself demonstrates generation, propagation and obstacle tests; the rest are proposals.</p>
+  </div>
+  <div class="apps">
+    <div class="app"><span class="status-tag">Proposed</span><h3>Optical tweezers and cold atoms</h3><p>The intensity of a supertopology is a ready-made trapping landscape. Red-detuned atoms and high-index particles are pulled toward bright spots, so every twist angle writes a different moiré potential.</p><button class="btn" type="button" id="appInt" style="justify-self:start">Show intensity landscape</button></div>
+    <div class="app"><span class="status-tag">Proposed</span><h3>Communication and cryptography</h3><p>Skyrmion numbers are integers that survive the obstacles and propagation shown in Station 4, where orbital-angular-momentum modes tend to scramble. The twist angle acts as a key that selects which supertopology appears.</p></div>
+    <div class="app"><span class="status-tag">Proposed</span><h3>Imprinting textures into quantum materials</h3><p>Shining a moiré polarization texture onto a magnetic or excitonic film could write the same topology into matter, with the twist angle as a dial.</p></div>
+    <div class="app"><span class="status-tag">Proposed</span><h3>Other kinds of waves</h3><p>The recipe only needs N interfering waves with controlled phases, so the authors expect it to carry over to acoustic, elastic and electron waves.</p></div>
+  </div>
+</section>
+
+<section id="model">
+  <div class="sec-head">
+    <p class="eyebrow">Model notes</p>
+    <h2>What this page computes</h2>
+  </div>
+  <div class="two">
+    <div class="col">
+      <div class="eqblock">
+        Fourier-plane field (paper, eq. 1)<br>
+        U<sub>F</sub> = Σ<sub>j=1…N</sub> e<sup>−[(x−α<sub>j</sub>)²+(y−β<sub>j</sub>)²]/ω<sub>0</sub>²</sup> ( A<sub>1</sub> ê<sub>R</sub> + A<sub>2</sub>e<sup>iθ<sub>0</sub></sup>e<sup>iφ<sub>j</sub></sup> ê<sub>L</sub> )<br>
+        (α<sub>j</sub>, β<sub>j</sub>) = γ(cos δ<sub>j</sub>, sin δ<sub>j</sub>), γ = d/√(1−cos(2π/N))<br>
+        δ<sub>j</sub> = π(2j−1)/N, φ<sub>j</sub> = m·2π(j−1)/N<br><br>
+        Twisted superposition (this page)<br>
+        E<sub>R,L</sub>(r) = E<sup>A</sup><sub>R,L</sub>(R<sub>−θ/2</sub> r) + w·E<sup>B</sup><sub>R,L</sub>(R<sub>+θ/2</sub> r)<br><br>
+        Stokes vector and skyrmion number<br>
+        S<sub>0</sub> = |E<sub>R</sub>|² + |E<sub>L</sub>|², S<sub>z</sub> = (|E<sub>R</sub>|² − |E<sub>L</sub>|²)/S<sub>0</sub><br>
+        S<sub>x</sub> + iS<sub>y</sub> = 2E<sub>R</sub>*E<sub>L</sub>/S<sub>0</sub><br>
+        N<sub>sk</sub> = (1/4π) ∬ S·(∂<sub>x</sub>S × ∂<sub>y</sub>S) dx dy<br><br>
+        Commensurate twist (paper): p a<sub>1</sub> + q a<sub>2</sub> → q a<sub>1</sub> + p a<sub>2</sub><br>
+        Moiré period: L<sub>M</sub> = a / (2 sin(θ/2))
+      </div>
+    </div>
+    <div class="col">
+      <ul class="notes">
+        <li>The lens maps each Fourier-plane beamlet to a plane wave, so the simulator evaluates E<sub>R</sub> and E<sub>L</sub> as exact sums of 2N plane waves with |k<sub>⊥</sub>| = 2π/Λ. Lengths are in units of Λ.</li>
+        <li>Skyrmion density uses the lattice solid-angle formula (Berg–Lüscher): each pixel square is split into two triangles and their signed solid angles are summed. This gives integers on closed regions without finite-difference error.</li>
+        <li>For even N the RCP field is real, so its nodal lines are curves where the Stokes vector sits exactly on the south pole. The probe flood-fills the domain you click, adds every pocket it encloses, and sums the density inside. Because the boundary maps to a single point of the sphere, the sum is an integer. For odd N (C3) the RCP field is complex and has no nodal lines, so domains are bounded by S<sub>z</sub> = 0 and merons read close to ±½.</li>
+        <li>The paper splits structures with Fourier filtering and active-contour (Snake) boundaries, so its measured values (for example −6.83 and 0.81 at 16.4°) are not integers. Its rule |N| = n − 1 for a bag appears here as the bag texture between the walls.</li>
+        <li>Propagation assumptions, not given in the article: λ = 633 nm, Λ = 250 µm, Gaussian envelope radius 1.3 mm, 8 mm window, exact angular-spectrum transfer function e<sup>i k<sub>z</sub> z</sup>. Both lattices carry equal weight and twist about a shared centre.</li>
+        <li>Helicity drift adds a relative phase Δβ·z between the circular components. It stands in for the “dynamic phase” the paper reports, which rotates local helicity during propagation while leaving the topology unchanged.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  Independent interactive model written from the equations in Dev &amp; Shen (<a href="https://arxiv.org/abs/2511.06728" target="_blank" rel="noopener">arXiv:2511.06728</a>). Not affiliated with the authors or the journal. It is a model, not experimental data: every number it reports is computed live in your browser. <a href="https://github.com/InquilineKea/freespace-twistronics" target="_blank" rel="noopener">Source on GitHub</a>.
+</footer>
+
+<script>
+(() => {
+'use strict';
+const TAU = Math.PI * 2, D2R = Math.PI / 180, K = TAU;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const reduceMotion = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+
+/* ---------------- theme ---------------- */
+let TH = {};
+function readTheme() {
+  const cs = getComputedStyle(document.documentElement);
+  const trip = n => cs.getPropertyValue(n).trim().split(/[\s,]+/).map(Number);
+  const v = n => cs.getPropertyValue(n).trim();
+  TH = { mid: trip('--cm-mid'), arrow: trip('--cm-arrow'), acc: trip('--cm-accent'),
+    fg: v('--fg'), muted: v('--muted'), line: v('--line'), surface: v('--surface'), bg: v('--bg'),
+    accent: v('--accent'), s2: v('--series-2'), s3: v('--series-3') };
+}
+
+/* ---------------- colour maps (data colours, shared by both themes) ---------------- */
+const C_S = [38, 74, 198], C_N = [206, 38, 58];          // S_z = -1 (LCP) / +1 (RCP)
+const C_QP = [208, 52, 142], C_QN = [20, 152, 122];       // skyrmion density + / -
+const C_RP = [230, 150, 30], C_RN = [34, 130, 206];       // RCP real field + / -
+const INF = [[0,0,4],[40,11,84],[101,21,110],[159,42,99],[212,72,66],[245,125,21],[250,193,39],[252,255,164]];
+function div(v, neg, pos, d, o) {
+  let t = v < 0 ? -v : v; if (t > 1) t = 1; t = Math.pow(t, 0.8);
+  const m = TH.mid, c = v < 0 ? neg : pos;
+  d[o] = m[0] + (c[0] - m[0]) * t; d[o+1] = m[1] + (c[1] - m[1]) * t; d[o+2] = m[2] + (c[2] - m[2]) * t; d[o+3] = 255;
+}
+function inf(t, d, o) {
+  if (!(t > 0)) t = 0; if (t > 1) t = 1;
+  const x = t * (INF.length - 1), i = Math.min(INF.length - 2, Math.floor(x)), f = x - i, a = INF[i], b = INF[i+1];
+  d[o] = a[0] + (b[0]-a[0])*f; d[o+1] = a[1] + (b[1]-a[1])*f; d[o+2] = a[2] + (b[2]-a[2])*f; d[o+3] = 255;
+}
+function hue2(p, q, t) { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1/6 ? p + (q-p)*6*t : t < 0.5 ? q : t < 2/3 ? p + (q-p)*(2/3-t)*6 : p; }
+function hsl(h, s, l, d, o) {
+  const q = l < 0.5 ? l*(1+s) : l + s - l*s, p = 2*l - q;
+  d[o] = 255*hue2(p,q,h+1/3); d[o+1] = 255*hue2(p,q,h); d[o+2] = 255*hue2(p,q,h-1/3); d[o+3] = 255;
+}
+function hsv(h, s, v, d, o) {
+  const i = Math.floor(h*6), f = h*6 - i, p = v*(1-s), q = v*(1-f*s), t = v*(1-(1-f)*s);
+  let r, g, b;
+  switch (((i % 6) + 6) % 6) { case 0: r=v;g=t;b=p;break; case 1: r=q;g=v;b=p;break; case 2: r=p;g=v;b=t;break; case 3: r=p;g=q;b=v;break; case 4: r=t;g=p;b=v;break; default: r=v;g=p;b=q; }
+  d[o] = r*255; d[o+1] = g*255; d[o+2] = b*255; d[o+3] = 255;
+}
+function spin(a, b, c, d, o) {
+  if (a === 0 && b === 0 && c === 0) { const m = TH.mid; d[o]=m[0]; d[o+1]=m[1]; d[o+2]=m[2]; d[o+3]=255; return; }
+  hsl((Math.atan2(b, a) / TAU + 1) % 1, 1, 0.5 + 0.46 * c, d, o);
+}
+const rgb = a => `rgb(${a[0]},${a[1]},${a[2]})`;
+
+/* ---------------- field construction ---------------- */
+function buildWaves(p, kmag, jitter) {
+  const out = []; const layers = [[-p.theta / 2, 1], [p.theta / 2, p.w2]]; let idx = 0;
+  for (const [rot, w] of layers) {
+    for (let j = 1; j <= p.N; j++) {
+      const jit = jitter ? jitter[idx] : 1; idx++;
+      if (w <= 0) continue;
+      const d = Math.PI * (2*j - 1) / p.N + rot * D2R;
+      const ph = p.m * TAU * (j - 1) / p.N + p.th0 * D2R;
+      const k = kmag * jit;
+      out.push({ kx: k*Math.cos(d), ky: k*Math.sin(d), d, ph, layer: rot < 0 ? 0 : 1, w,
+        aR: p.A1 * w, lr: p.A2 * w * Math.cos(ph), li: p.A2 * w * Math.sin(ph) });
+    }
+  }
+  return out;
+}
+// Sum plane waves on a rectangular grid (row index = y increasing upward).
+function sumWaves(waves, xs, ys, delta, envX, envY) {
+  const W = waves.length, nx = xs.length, ny = ys.length;
+  const CX = new Float64Array(nx*W), SX = new Float64Array(nx*W), CY = new Float64Array(ny*W), SY = new Float64Array(ny*W);
+  for (let i = 0; i < nx; i++) for (let w = 0; w < W; w++) { const a = waves[w].kx * xs[i]; CX[i*W+w] = Math.cos(a); SX[i*W+w] = Math.sin(a); }
+  for (let r = 0; r < ny; r++) for (let w = 0; w < W; w++) { const a = waves[w].ky * ys[r]; CY[r*W+w] = Math.cos(a); SY[r*W+w] = Math.sin(a); }
+  const aR = Float64Array.from(waves, w => w.aR), lr = Float64Array.from(waves, w => w.lr), li = Float64Array.from(waves, w => w.li);
+  const n = nx*ny, Rre = new Float64Array(n), Rim = new Float64Array(n), Lre = new Float64Array(n), Lim = new Float64Array(n);
+  for (let r = 0; r < ny; r++) {
+    const ro = r*W, ey = envY ? envY[r] : 1;
+    for (let c = 0; c < nx; c++) {
+      const co = c*W; let rr = 0, ri = 0, l1 = 0, l2 = 0;
+      for (let w = 0; w < W; w++) {
+        const cy = CY[ro+w], sy = SY[ro+w], cx = CX[co+w], sx = SX[co+w];
+        const er = cx*cy - sx*sy, ei = sx*cy + cx*sy, a = aR[w];
+        rr += a*er; ri += a*ei; l1 += lr[w]*er - li[w]*ei; l2 += lr[w]*ei + li[w]*er;
+      }
+      const e = envX ? envX[c]*ey : 1, k = r*nx + c;
+      Rre[k] = rr*e; Rim[k] = ri*e; Lre[k] = (l1 + delta)*e; Lim[k] = l2*e;
+    }
+  }
+  return { Rre, Rim, Lre, Lim };
+}
+function stokes(F, n) {
+  const n1 = new Float32Array(n), n2 = new Float32Array(n), n3 = new Float32Array(n), s0 = new Float32Array(n);
+  let mx = 0;
+  for (let k = 0; k < n; k++) { const a = F.Rre[k], b = F.Rim[k], c = F.Lre[k], d = F.Lim[k]; const S = a*a+b*b+c*c+d*d; s0[k] = S; if (S > mx) mx = S; }
+  const eps = mx * 1e-6;
+  for (let k = 0; k < n; k++) {
+    const S = s0[k]; if (S <= eps) continue;
+    const a = F.Rre[k], b = F.Rim[k], c = F.Lre[k], d = F.Lim[k], inv = 1 / S;
+    n3[k] = (a*a + b*b - c*c - d*d) * inv; n1[k] = 2*(a*c + b*d) * inv; n2[k] = 2*(a*d - b*c) * inv;
+  }
+  return { n1, n2, n3, s0, s0max: mx };
+}
+// Berg–Lüscher lattice solid angles; Q[(r)*(W-1)+c] for the plaquette with lower-left pixel (r,c).
+function solid(n1, n2, n3, W, H) {
+  const Q = new Float32Array((W-1)*(H-1)), inv = 1 / (4*Math.PI);
+  const tri = (i, j, k) => {
+    const ax=n1[i], ay=n2[i], az=n3[i], bx=n1[j], by=n2[j], bz=n3[j], cx=n1[k], cy=n2[k], cz=n3[k];
+    const num = ax*(by*cz - bz*cy) + ay*(bz*cx - bx*cz) + az*(bx*cy - by*cx);
+    const den = 1 + ax*bx + ay*by + az*bz + bx*cx + by*cy + bz*cz + cx*ax + cy*ay + cz*az;
+    return 2*Math.atan2(num, den);
+  };
+  for (let r = 0; r < H-1; r++) for (let c = 0; c < W-1; c++) {
+    const a = r*W + c, b = a + 1, cc = a + W + 1, d = a + W;
+    Q[r*(W-1) + c] = (tri(a, b, cc) + tri(a, cc, d)) * inv;
+  }
+  return Q;
+}
+function makeTexture(p, R, H) {
+  const xs = new Float64Array(R), dx = 2*H / R;
+  for (let i = 0; i < R; i++) xs[i] = -H + (i + 0.5)*dx;
+  const waves = buildWaves(p, K, null);
+  const F = sumWaves(waves, xs, xs, p.delta);
+  const st = stokes(F, R*R), q = solid(st.n1, st.n2, st.n3, R, R);
+  let mr = 0, mi = 0; for (let k = 0; k < R*R; k++) { const a = Math.abs(F.Rre[k]), b = Math.abs(F.Rim[k]); if (a > mr) mr = a; if (b > mi) mi = b; }
+  return { R, H, dx, F, ...st, q, realR: mi < 1e-6*mr, waves, p: { ...p } };
+}
+
+/* ---------------- region probe ---------------- */
+function regionCharges(sign, q, W, start) {
+  const n = W*W, lab = new Uint8Array(n), st = new Int32Array(n); let sp = 0, open = false, area = 0;
+  const s = sign[start]; lab[start] = 1; st[sp++] = start;
+  while (sp > 0) {
+    const k = st[--sp]; area++; const r = (k / W) | 0, c = k - r*W;
+    if (r === 0 || c === 0 || r === W-1 || c === W-1) open = true;
+    if (c > 0)   { const m = k-1; if (!lab[m] && sign[m] === s) { lab[m] = 1; st[sp++] = m; } }
+    if (c < W-1) { const m = k+1; if (!lab[m] && sign[m] === s) { lab[m] = 1; st[sp++] = m; } }
+    if (r > 0)   { const m = k-W; if (!lab[m] && sign[m] === s) { lab[m] = 1; st[sp++] = m; } }
+    if (r < W-1) { const m = k+W; if (!lab[m] && sign[m] === s) { lab[m] = 1; st[sp++] = m; } }
+  }
+  sp = 0;
+  for (let i = 0; i < W; i++) for (const k of [i, (W-1)*W + i, i*W, i*W + W - 1]) if (!lab[k]) { lab[k] = 2; st[sp++] = k; }
+  const grow = (val, hid, h) => {
+    while (sp > 0) {
+      const k = st[--sp]; const r = (k / W) | 0, c = k - r*W;
+      const nb = [c > 0 ? k-1 : -1, c < W-1 ? k+1 : -1, r > 0 ? k-W : -1, r < W-1 ? k+W : -1];
+      for (const m of nb) if (m >= 0 && !lab[m]) { lab[m] = val; if (hid) hid[m] = h; st[sp++] = m; }
+    }
+  };
+  grow(2, null, 0);
+  const hid = new Int32Array(n), holes = [];
+  for (let k0 = 0; k0 < n; k0++) {
+    if (lab[k0]) continue;
+    const h = holes.length + 1; holes.push(0); lab[k0] = 3; hid[k0] = h; sp = 0; st[sp++] = k0; grow(3, hid, h);
+  }
+  let shell = 0; const Wq = W - 1;
+  for (let r = 0; r < Wq; r++) for (let c = 0; c < Wq; c++) {
+    const k = r*W + c, L = lab[k], v = q[r*Wq + c];
+    if (L === 1) shell += v; else if (L === 3) holes[hid[k] - 1] += v;
+  }
+  return { lab, shell, holes, total: shell + holes.reduce((a, b) => a + b, 0), open, area, W };
+}
+
+/* ---------------- FFT ---------------- */
+function makeFFT(n) {
+  const lg = Math.round(Math.log2(n)), rev = new Uint32Array(n);
+  for (let i = 0; i < n; i++) { let r = 0, x = i; for (let b = 0; b < lg; b++) { r = (r << 1) | (x & 1); x >>= 1; } rev[i] = r; }
+  const cs = new Float64Array(n/2), sn = new Float64Array(n/2);
+  for (let i = 0; i < n/2; i++) { cs[i] = Math.cos(TAU*i/n); sn[i] = Math.sin(TAU*i/n); }
+  return (re, im, inv) => {
+    for (let i = 0; i < n; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (let size = 2; size <= n; size <<= 1) {
+      const half = size >> 1, step = n / size;
+      for (let i = 0; i < n; i += size) for (let j = 0, k = 0; j < half; j++, k += step) {
+        const a = i + j, b = a + half, wr = cs[k], wi = inv ? sn[k] : -sn[k];
+        const tr = re[b]*wr - im[b]*wi, ti = re[b]*wi + im[b]*wr;
+        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+      }
+    }
+  };
+}
+const FFTS = {}; const fftN = n => FFTS[n] || (FFTS[n] = makeFFT(n));
+function fft2(re, im, n, inv) {
+  const f = fftN(n);
+  for (let r = 0; r < n; r++) f(re.subarray(r*n, r*n + n), im.subarray(r*n, r*n + n), inv);
+  const tr = new Float64Array(n), ti = new Float64Array(n);
+  for (let c = 0; c < n; c++) {
+    for (let r = 0; r < n; r++) { tr[r] = re[r*n + c]; ti[r] = im[r*n + c]; }
+    f(tr, ti, inv);
+    for (let r = 0; r < n; r++) { re[r*n + c] = tr[r]; im[r*n + c] = ti[r]; }
+  }
+}
+
+/* ---------------- lattice geometry ---------------- */
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const latConst = N => N === 4 ? 1 : 2 / Math.sqrt(3);
+function foldTheta(N, t) { const P = N === 4 ? 90 : 60; const x = ((t % P) + P) % P; return Math.min(x, P - x); }
+function commensurate(N, t) {
+  const tf = foldTheta(N, t);
+  if (tf < 0.005) return { type: 'aligned' };
+  if (N !== 4 && Math.abs(tf - 30) < 0.05) return { type: 'quasi', fold: 12 };
+  if (N === 4 && Math.abs(tf - 45) < 0.05) return { type: 'quasi', fold: 8 };
+  let best = null;
+  for (let p = 1; p <= 30; p++) for (let q = p + 1; q <= 40; q++) {
+    if (gcd(p, q) !== 1) continue;
+    let ang, sig;
+    if (N === 4) { ang = foldTheta(4, 2*Math.atan(p/q)/D2R); sig = p*p + q*q; if (sig % 2 === 0) sig /= 2; }
+    else { const s2 = p*p + p*q + q*q; ang = foldTheta(6, Math.acos((p*p + 4*p*q + q*q) / (2*s2)) / D2R); sig = (q - p) % 3 === 0 ? s2/3 : s2; }
+    if (sig > 150) continue;
+    if (Math.abs(ang - tf) < 0.06 && (!best || sig < best.sig)) best = { sig, p, q, ang };
+  }
+  return best ? { type: 'comm', ...best } : { type: 'aperiodic' };
+}
+// Net skyrmion number of one primitive cell of the elementary lattice (periodic, exact).
+function cellCharge(p) {
+  const ws = buildWaves({ ...p, w2: 0 }, K, null);
+  const i2 = p.N === 6 ? 2 : 1;
+  const b1 = [ws[0].kx, ws[0].ky], b2 = [ws[i2].kx, ws[i2].ky];
+  const det = b1[0]*b2[1] - b2[0]*b1[1];
+  const a1 = [TAU/det*b2[1], -TAU/det*b2[0]], a2 = [-TAU/det*b1[1], TAU/det*b1[0]];
+  const M = 96, n = M*M, F = { Rre: new Float64Array(n), Rim: new Float64Array(n), Lre: new Float64Array(n), Lim: new Float64Array(n) };
+  for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {
+    const x = a1[0]*i/M + a2[0]*j/M, y = a1[1]*i/M + a2[1]*j/M, k = j*M + i;
+    let rr = 0, ri = 0, l1 = 0, l2 = 0;
+    for (const w of ws) { const ph = w.kx*x + w.ky*y, c = Math.cos(ph), s = Math.sin(ph); rr += w.aR*c; ri += w.aR*s; l1 += w.lr*c - w.li*s; l2 += w.lr*s + w.li*c; }
+    F.Rre[k] = rr; F.Rim[k] = ri; F.Lre[k] = l1 + p.delta; F.Lim[k] = l2;
+  }
+  const st = stokes(F, n); const { n1, n2, n3 } = st;
+  const tri = (i, j, k) => {
+    const ax=n1[i], ay=n2[i], az=n3[i], bx=n1[j], by=n2[j], bz=n3[j], cx=n1[k], cy=n2[k], cz=n3[k];
+    return 2*Math.atan2(ax*(by*cz-bz*cy) + ay*(bz*cx-bx*cz) + az*(bx*cy-by*cx), 1 + ax*bx+ay*by+az*bz + bx*cx+by*cy+bz*cz + cx*ax+cy*ay+cz*az);
+  };
+  let sum = 0;
+  for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {
+    const a = j*M + i, b = j*M + (i+1) % M, c = ((j+1) % M)*M + (i+1) % M, d = ((j+1) % M)*M + i;
+    sum += tri(a, b, c) + tri(a, c, d);
+  }
+  const orient = Math.sign(a1[0]*a2[1] - a1[1]*a2[0]);
+  const perField = orient * sum / (4*Math.PI);
+  return p.N === 4 ? { v: perField / 2, unit: 'Stokes cell' } : { v: perField, unit: 'lattice cell' };
+}
+
+/* ---------------- presets ---------------- */
+const PRESETS = {
+  6: [
+    { t: 13.2, name: 'Skyrmionium bag superlattice', paper: 'Paper: bags with n = 7 inner skyrmions, repeating in a C6 superlattice.', probe: [0.5, 0] },
+    { t: 16.4, name: 'Isolated skyrmionium bag', paper: 'Paper: long-range C6 order breaks down; bag measured at |N| = 6.02 against the ideal n − 1 = 6.', probe: [0.5, 0] },
+    { t: 21.8, name: 'Skyrmion cluster superlattice', paper: 'Paper: petal-like skyrmion clusters on a superlattice.', probe: [1.0, 0] },
+    { t: 27.8, name: 'Nested superlattice', paper: 'Paper: a 3π target skyrmion ringed by 12 skyrmions, |N| ≈ 13.', probe: [1.3, 0] },
+    { t: 30, name: 'Supertopological quasicrystal', paper: 'Paper: rotational order with no translational period.', probe: [1.6, 0] }
+  ],
+  4: [
+    { t: 10.35, name: 'Skyrmion cluster superlattice', paper: 'Paper: 25-skyrmion supercell.', probe: [-1.77, 0] },
+    { t: 12.66, name: 'Skyrmion cluster superlattice', paper: 'Paper: 13-skyrmion supercell.', probe: [-0.8, 0] },
+    { t: 16.26, name: 'Skyrmion cluster superlattice', paper: 'Paper: cluster superlattice shown in its concept figure.', probe: [-3.2, -0.8] },
+    { t: 22.61, name: 'Skyrmion cluster superlattice', paper: 'Paper: 5-skyrmion supercell.', probe: [-1.8, 0] }
+  ],
+  3: [
+    { t: 0, name: 'Meron–antimeron lattice', paper: '', probe: [-3.2, -1.6] },
+    { t: 13.2, name: 'Twisted meron lattice', paper: '', probe: null },
+    { t: 21.8, name: 'Twisted meron lattice', paper: '', probe: null },
+    { t: 30, name: 'Meron quasicrystal', paper: '', probe: null }
+  ]
+};
+const DEFAULT_DELTA = { 6: 0, 4: 0.02, 3: 0 };
+
+/* ---------------- state ---------------- */
+const S = { N: 6, m: 1, theta: 13.2, A1: 1, A2: 1, th0: 0, w2: 1, delta: 0, H: 6, mode: 'sz', arrows: false, probe: [0.5, 0] };
+const physKey = () => [S.N, S.m, S.theta, S.A2, S.th0, S.w2, S.delta].join('|');
+let TEX = null, PROBE = null, CELL = null, CELLKEY = '';
+const RF = 512, RL = 256;
+
+/* ---------------- main canvas ---------------- */
+const mainCv = $('#main'), mctx = mainCv.getContext('2d');
+const off = document.createElement('canvas'), octx = off.getContext('2d');
+
+function robust(arr) {
+  const s = []; for (let i = 0; i < arr.length; i += 7) s.push(Math.abs(arr[i]));
+  s.sort((a, b) => a - b); return s[Math.floor(s.length * 0.995)] || 1;
+}
+function paintTexture(T, mode, d) {
+  const R = T.R, F = T.F, Rq = R - 1; let sc = 1;
+  if (mode === 'q') sc = robust(T.q);
+  else if (mode === 'rcp') { let m = 0; for (let k = 0; k < R*R; k++) { const a = Math.abs(F.Rre[k]); if (a > m) m = a; } sc = m || 1; }
+  else if (mode === 'lcp') { let m = 0; for (let k = 0; k < R*R; k++) { const a = F.Lre[k]*F.Lre[k] + F.Lim[k]*F.Lim[k]; if (a > m) m = a; } sc = Math.sqrt(m) || 1; }
+  else if (mode === 'int') sc = T.s0max || 1;
+  for (let r = 0; r < R; r++) {
+    const py = R - 1 - r;
+    for (let c = 0; c < R; c++) {
+      const k = r*R + c, o = (py*R + c) << 2;
+      switch (mode) {
+        case 'spin': spin(T.n1[k], T.n2[k], T.n3[k], d, o); break;
+        case 'q': div(T.q[Math.min(r, Rq-1)*Rq + Math.min(c, Rq-1)] / sc, C_QN, C_QP, d, o); break;
+        case 'int': inf(Math.pow(T.s0[k] / sc, 0.6), d, o); break;
+        case 'rcp': div(F.Rre[k] / sc, C_RN, C_RP, d, o); break;
+        case 'lcp': { const a = F.Lre[k], b = F.Lim[k]; hsv((Math.atan2(b, a)/TAU + 1) % 1, 0.82, Math.min(1, 1.15*Math.sqrt(a*a + b*b)/sc), d, o); break; }
+        default: div(T.n3[k], C_S, C_N, d, o);
+      }
+    }
+  }
+}
+function overlayProbe(d, R, P) {
+  const L = P.lab, m = TH.mid, A = TH.acc;
+  const inS = k => L[k] === 1 || L[k] === 3;
+  for (let r = 0; r < R; r++) for (let c = 0; c < R; c++) {
+    const k = r*R + c, o = ((R - 1 - r)*R + c) << 2;
+    if (!inS(k)) { d[o] = d[o]*0.3 + m[0]*0.7; d[o+1] = d[o+1]*0.3 + m[1]*0.7; d[o+2] = d[o+2]*0.3 + m[2]*0.7; continue; }
+    let edge = false;
+    for (const [dr, dc] of [[0,1],[0,-1],[1,0],[-1,0],[0,2],[0,-2],[2,0],[-2,0]]) {
+      const rr = r + dr, cc = c + dc; if (rr < 0 || cc < 0 || rr >= R || cc >= R) continue;
+      if (!inS(rr*R + cc)) { edge = true; break; }
+    }
+    if (edge) { d[o] = A[0]; d[o+1] = A[1]; d[o+2] = A[2]; }
+  }
+}
+function renderMain() {
+  const T = TEX, W = mainCv.width;
+  if (S.mode === 'fft') { renderSpectrum(); renderLegend(); return; }
+  const R = T.R; off.width = R; off.height = R;
+  const img = octx.createImageData(R, R);
+  paintTexture(T, S.mode, img.data);
+  if (PROBE && PROBE.W === R) overlayProbe(img.data, R, PROBE);
+  octx.putImageData(img, 0, 0);
+  mctx.imageSmoothingEnabled = true; mctx.imageSmoothingQuality = 'high';
+  mctx.drawImage(off, 0, 0, W, W);
+  if (S.arrows) drawArrows(mctx, T, W, 26);
+  drawScaleBar(mctx, W, W / (2*T.H), 'Λ');
+  if (S.probe) {
+    const px = (S.probe[0] + T.H) / (2*T.H) * W, py = (T.H - S.probe[1]) / (2*T.H) * W;
+    mctx.strokeStyle = rgb(TH.acc); mctx.lineWidth = W/360;
+    mctx.beginPath(); mctx.arc(px, py, W/90, 0, TAU); mctx.moveTo(px - W/45, py); mctx.lineTo(px - W/150, py); mctx.moveTo(px + W/150, py); mctx.lineTo(px + W/45, py); mctx.stroke();
+  }
+  renderLegend();
+}
+function drawArrows(ctx, T, W, nGrid) {
+  const step = W / nGrid, L = step * 0.44;
+  ctx.strokeStyle = `rgba(${TH.arrow.join(',')},0.82)`; ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = Math.max(1, W/520);
+  for (let gy = step/2; gy < W; gy += step) for (let gx = step/2; gx < W; gx += step) {
+    const c = Math.min(T.R-1, Math.floor(gx / W * T.R)), r = T.R - 1 - Math.min(T.R-1, Math.floor(gy / W * T.R)), k = r*T.R + c;
+    const a = T.n1[k], b = T.n2[k], m2 = a*a + b*b;
+    if (m2 < 0.0025) { ctx.beginPath(); ctx.arc(gx, gy, W/500, 0, TAU); ctx.fill(); continue; }
+    const vx = a*L, vy = -b*L, ex = gx + vx/2, ey = gy + vy/2, len = Math.sqrt(vx*vx + vy*vy), ux = vx/len, uy = vy/len, h = Math.min(len*0.45, step*0.18);
+    ctx.beginPath(); ctx.moveTo(gx - vx/2, gy - vy/2); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - ux*h - uy*h*0.55, ey - uy*h + ux*h*0.55); ctx.lineTo(ex - ux*h + uy*h*0.55, ey - uy*h - ux*h*0.55); ctx.closePath(); ctx.fill();
+  }
+}
+function drawScaleBar(ctx, W, pxPerUnit, unit, unitsOverride) {
+  let n = unitsOverride || 1; if (!unitsOverride) { for (const c of [1, 2, 5, 10]) { n = c; if (c*pxPerUnit >= W*0.08) break; } }
+  const len = n*pxPerUnit, x = W*0.035, y = W*0.955, fs = Math.round(W/44);
+  ctx.font = `500 ${fs}px "IBM Plex Mono", ui-monospace, monospace`;
+  const label = `${n} ${unit}`, tw = ctx.measureText(label).width;
+  ctx.fillStyle = TH.surface; ctx.globalAlpha = 0.82;
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - fs*0.5, y - fs*1.8, Math.max(len, tw) + fs, fs*2.5, fs*0.4) : ctx.rect(x - fs*0.5, y - fs*1.8, Math.max(len, tw) + fs, fs*2.5); ctx.fill();
+  ctx.globalAlpha = 1; ctx.fillStyle = TH.fg; ctx.fillRect(x, y, len, Math.max(2, W/320));
+  ctx.fillText(label, x, y - fs*0.45);
+}
+function renderSpectrum() {
+  const T = TEX, R = T.R, W = mainCv.width;
+  const re = new Float64Array(R*R), im = new Float64Array(R*R);
+  let mean = 0; for (let k = 0; k < R*R; k++) mean += T.n3[k]; mean /= R*R;
+  for (let k = 0; k < R*R; k++) re[k] = T.n3[k] - mean;
+  fft2(re, im, R, false);
+  const Kb = 2*T.H, M = Math.min(R/2 - 1, Math.ceil(2.35*Kb)), size = 2*M + 1;
+  const mag = new Float32Array(size*size); let mx = 0;
+  for (let iy = -M; iy <= M; iy++) for (let ix = -M; ix <= M; ix++) {
+    const k = ((iy + R) % R)*R + ((ix + R) % R), v = Math.log(1 + Math.hypot(re[k], im[k]) / (R*R) * 400);
+    mag[(M - iy)*size + (ix + M)] = v; if (v > mx) mx = v;
+  }
+  off.width = size; off.height = size; const img = octx.createImageData(size, size);
+  for (let i = 0; i < size*size; i++) inf(mag[i] / (mx || 1), img.data, i*4);
+  octx.putImageData(img, 0, 0);
+  mctx.imageSmoothingEnabled = false; mctx.drawImage(off, 0, 0, W, W); mctx.imageSmoothingEnabled = true;
+  const pxPerK = W / size * Kb;
+  mctx.setLineDash([W/120, W/120]); mctx.strokeStyle = `rgba(${TH.acc.join(',')},0.7)`; mctx.lineWidth = W/500;
+  for (const f of [1, 2]) { mctx.beginPath(); mctx.arc(W/2, W/2, pxPerK*f, 0, TAU); mctx.stroke(); }
+  mctx.setLineDash([]);
+  const fs = Math.round(W/46); mctx.font = `500 ${fs}px "IBM Plex Mono", monospace`; mctx.fillStyle = rgb(TH.acc);
+  mctx.fillText('k⊥', W/2 + pxPerK*0.72, W/2 - pxPerK*0.72); mctx.fillText('2k⊥', W/2 + pxPerK*1.42, W/2 - pxPerK*1.42);
+}
+const LEGENDS = {
+  sz: () => [`linear-gradient(90deg,${rgb(C_S)},rgb(${TH.mid}),${rgb(C_N)})`, 'S_z −1 · LCP', '+1 · RCP'],
+  spin: () => ['linear-gradient(90deg,#000,hsl(0,100%,50%),hsl(60,100%,50%),hsl(120,100%,50%),hsl(180,100%,50%),hsl(240,100%,50%),hsl(300,100%,50%),#fff)', 'south', 'hue = in-plane angle · north'],
+  q: () => [`linear-gradient(90deg,${rgb(C_QN)},rgb(${TH.mid}),${rgb(C_QP)})`, 'density −', '+'],
+  int: () => [`linear-gradient(90deg,${INF.map(rgb).join(',')})`, 'S₀ dark', 'bright (trap minimum for red-detuned atoms)'],
+  rcp: () => [`linear-gradient(90deg,${rgb(C_RN)},rgb(${TH.mid}),${rgb(C_RP)})`, 'Re E_R < 0 (phase π)', '> 0 (phase 0)'],
+  lcp: () => ['linear-gradient(90deg,hsl(0,85%,50%),hsl(60,85%,50%),hsl(120,85%,50%),hsl(180,85%,50%),hsl(240,85%,50%),hsl(300,85%,50%),hsl(360,85%,50%))', 'arg E_L 0', '2π · brightness = |E_L|'],
+  fft: () => [`linear-gradient(90deg,${INF.map(rgb).join(',')})`, 'log |FFT S_z|', 'dashed rings: k⊥, 2k⊥']
+};
+function renderLegend() {
+  const [g, a, b] = LEGENDS[S.mode]();
+  const el = $('#legend'); el.textContent = '';
+  const s1 = document.createElement('span'); s1.textContent = a;
+  const bar = document.createElement('span'); bar.className = 'bar'; bar.style.background = g;
+  const s2 = document.createElement('span'); s2.textContent = b;
+  el.append(s1, bar, s2);
+}
+
+/* ---------------- readouts ---------------- */
+const fmt = (v, d = 2) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d);
+const fmtInt = v => { const r = Math.round(v); return r === 0 ? '0' : (r > 0 ? '+' : '−') + Math.abs(r); };
+function chip(label, value, hl) { const c = document.createElement('span'); c.className = 'chip' + (hl ? ' hl' : ''); const b = document.createElement('b'); b.textContent = label; c.append(b, document.createTextNode(value)); return c; }
+function renderChips() {
+  const el = $('#chips'); el.textContent = '';
+  const elem = S.w2 <= 0 || foldTheta(S.N, S.theta) < 0.005;
+  el.append(chip('θ', S.theta.toFixed(2) + '°'));
+  const tf = foldTheta(S.N, S.theta);
+  el.append(chip('moiré period', elem ? '—' : (latConst(S.N) / (2*Math.sin(tf*D2R/2))).toFixed(2) + ' Λ'));
+  const cm = commensurate(S.N, S.theta);
+  let txt = cm.type === 'aligned' || S.w2 <= 0 ? 'single lattice' : cm.type === 'quasi' ? `${cm.fold}-fold quasicrystal` : cm.type === 'comm' ? `commensurate · Σ${cm.sig}` : 'incommensurate · aperiodic';
+  if (S.w2 <= 0) txt = 'single lattice';
+  el.append(chip('order', txt, cm.type === 'comm' || cm.type === 'quasi'));
+  const nb = S.w2 > 0 ? 2*S.N : S.N;
+  el.append(chip('beamlets', `${nb} on one ring`));
+  if (elem) {
+    const key = physKey();
+    if (key !== CELLKEY) { CELL = cellCharge(S); CELLKEY = key; }
+    el.append(chip(`net N per ${CELL.unit}`, fmtInt(CELL.v), true));
+  }
+}
+function groupCharges(arr) {
+  const m = new Map(); for (const v of arr) { const r = Math.round(v*2)/2; m.set(r, (m.get(r) || 0) + 1); }
+  const half = v => { const k = Math.round(v*2), a = Math.abs(k), s = k > 0 ? '+' : '−'; return k === 0 ? '0' : a % 2 === 0 ? s + a/2 : s + (a === 1 ? '½' : a + '/2'); };
+  return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([v, n]) => `${n} × (${half(v)})`).join(', ');
+}
+function classify(P) {
+  const n = P.holes.length, tot = P.total, sh = P.shell;
+  const elem = S.w2 <= 0 || foldTheta(S.N, S.theta) < 0.005;
+  if (P.wall === 'sz') {
+    if (P.open) return 'This S_z-signed domain runs past the edge of the view, so its charge is not closed. Click a smaller domain.';
+    if (Math.abs(Math.abs(tot) - 0.5) < 0.15) return `${tot > 0 ? 'Meron' : 'Antimeron'}: this domain, bounded by S_z = 0, covers half the Poincaré sphere (N ≈ ${tot > 0 ? '+' : '−'}½). Merons and antimerons alternate across the C3 lattice and cancel per cell.`;
+    return 'Domain bounded by S_z = 0. With odd N the RCP field has no nodal lines, so domains are cut at the equator and charges come out near multiples of ½.';
+  }
+  if (Math.abs(tot - Math.round(tot)) > 0.12 && !P.open)
+    return `Not an integer: the wall around this region passes close to points where both circular components vanish and the Stokes vector is undefined, so part of the sphere is missed at grid resolution. ${n ? `Inside: ${groupCharges(P.holes)}; texture between walls ${fmt(sh)}.` : ''}`;
+  if (P.open) {
+    if (!n) return 'This domain runs past the edge of the view, so its charge is not closed. Zoom out or click a smaller domain.';
+    return `Open domain running past the edge of the view. It encloses ${n} structures and its own texture adds about ${fmt(sh / n)} per enclosed structure.`;
+  }
+  if (n === 0) {
+    if (Math.abs(Math.abs(tot) - 1) < 0.2) {
+      if (elem && S.N === 6 && CELL && Math.abs(CELL.v) < 0.5) return 'Skyrmion core: north pole at the centre, south pole on the wall. Each lattice cell nets zero, so the shell around this core carries the opposite −1: together they form a skyrmionium.';
+      return 'Skyrmion: the Stokes vector runs from the north pole at the core to the south pole on the wall, covering the sphere once.';
+    }
+    if (Math.abs(tot) < 0.2) return 'Topologically trivial domain: the texture folds back on itself and covers the sphere zero net times.';
+    return `Multi-skyrmion domain with N_sk = ${fmtInt(tot)} and no inner walls.`;
+  }
+  const hr = P.holes.map(v => Math.round(v));
+  const same = hr.every(v => v === hr[0]) && Math.abs(hr[0]) === 1;
+  if (n >= 2 && same && Math.abs(sh + hr[0]*(n - 1)) < 0.35)
+    return `Skyrmion bag: ${n} inner skyrmions inside one bag wall. The bag texture between the walls carries ${fmt(sh)}, so |N| = n − 1 = ${n - 1}, the skyrmion-bag rule.`;
+  if (n === 1 && Math.abs(sh) < 0.25)
+    return 'Target ring: an annulus that covers the sphere zero net times around one nested structure. Rings like this stacked around a core make a target skyrmion.';
+  return `Skyrmion cluster with N = ${fmtInt(tot)} inside one wall: ${n} enclosed structure${n > 1 ? 's' : ''} (${groupCharges(P.holes)}) plus ${fmt(sh)} carried by the texture around ${n > 1 ? 'them' : 'it'}.`;
+}
+function renderProbe() {
+  const el = $('#probeBox'); el.textContent = '';
+  const head = document.createElement('div'); head.className = 'label'; head.textContent = 'Measured topology';
+  el.append(head);
+  if (S.mode === 'fft') { const p = document.createElement('p'); p.textContent = 'The probe works on real-space maps. Switch the display away from the spectrum to use it.'; el.append(p); return; }
+  if (!PROBE) { const p = document.createElement('p'); p.textContent = 'Click any domain on the map to measure its skyrmion number.'; el.append(p); return; }
+  const P = PROBE;
+  const top = document.createElement('div'); top.className = 'top';
+  const big = document.createElement('div'); big.className = 'big';
+  const nonInt = Math.abs(P.total - Math.round(P.total)) > 0.12;
+  big.textContent = P.wall === 'sz' || nonInt ? fmt(P.total, 2) : (P.open ? '≈' + fmtInt(P.total) : fmtInt(P.total));
+  const lab = document.createElement('div'); lab.className = 'sub'; lab.textContent = 'N_sk of region';
+  top.append(big, lab);
+  const sub = document.createElement('div'); sub.className = 'sub';
+  const lines = [`raw sum ${fmt(P.total, 3)} · ${P.wall === 'rcp' ? 'walls: RCP nodal lines (S = south pole)' : 'walls: S_z = 0'}`];
+  if (P.holes.length) lines.push(`enclosed ${P.holes.length}: ${groupCharges(P.holes)}`, `texture between walls ${fmt(P.shell, 2)}`);
+  sub.innerHTML = lines.map(s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('<br>');
+  const p = document.createElement('p'); p.textContent = classify(P);
+  el.append(top, sub, p);
+}
+function doProbe(x, y) {
+  const T = TEX; if (!T || x < -T.H || x > T.H || y < -T.H || y > T.H) return null;
+  const R = T.R, c = Math.max(0, Math.min(R-1, Math.floor((x + T.H) / T.dx))), r = Math.max(0, Math.min(R-1, Math.floor((y + T.H) / T.dx)));
+  const sign = new Uint8Array(R*R);
+  if (T.realR) for (let k = 0; k < R*R; k++) sign[k] = T.F.Rre[k] > 0 ? 1 : 0;
+  else for (let k = 0; k < R*R; k++) sign[k] = T.n3[k] > 0 ? 1 : 0;
+  const res = regionCharges(sign, T.q, R, r*R + c);
+  res.wall = T.realR ? 'rcp' : 'sz';
+  return res;
+}
+
+/* ---------------- Fourier plane + beam path ---------------- */
+function drawFourier(cv) {
+  const ctx = cv.getContext('2d'), W = cv.width, cx = W/2, cy = W/2, Rr = W*0.33;
+  ctx.fillStyle = TH.surface; ctx.fillRect(0, 0, W, W);
+  ctx.strokeStyle = TH.line; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cx, W*0.06); ctx.lineTo(cx, W*0.94); ctx.moveTo(W*0.06, cy); ctx.lineTo(W*0.94, cy); ctx.stroke();
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = TH.muted; ctx.beginPath(); ctx.arc(cx, cy, Rr, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  const ws = buildWaves(S, 1, null);
+  const fs = Math.round(W/22); ctx.font = `500 ${fs}px "IBM Plex Mono", monospace`;
+  for (const w of ws) {
+    const x = cx + Rr*Math.cos(w.d), y = cy - Rr*Math.sin(w.d), h = ((w.ph % TAU) + TAU) % TAU / TAU;
+    const rad = W*0.036*(0.55 + 0.45*w.w);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, rad*2.2);
+    g.addColorStop(0, `hsla(${h*360},85%,55%,0.95)`); g.addColorStop(0.45, `hsla(${h*360},85%,55%,0.55)`); g.addColorStop(1, `hsla(${h*360},85%,55%,0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad*2.2, 0, TAU); ctx.fill();
+    if (w.layer === 1) { ctx.strokeStyle = TH.fg; ctx.lineWidth = W/160; ctx.beginPath(); ctx.arc(x, y, rad*1.1, 0, TAU); ctx.stroke(); }
+  }
+  ctx.strokeStyle = TH.fg; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Rr*Math.cos(-Math.PI/9), cy - Rr*Math.sin(-Math.PI/9)); ctx.stroke();
+  ctx.fillStyle = TH.fg; ctx.fillText('k⊥', cx + Rr*0.42, cy + fs*1.25);
+  if (S.w2 > 0 && S.theta > 0.05) {
+    const d0 = Math.PI/S.N - S.theta/2*D2R, d1 = Math.PI/S.N + S.theta/2*D2R;
+    ctx.strokeStyle = rgb(TH.acc); ctx.lineWidth = W/150; ctx.beginPath(); ctx.arc(cx, cy, Rr*1.28, -d1, -d0); ctx.stroke();
+    ctx.fillStyle = rgb(TH.acc); ctx.textAlign = 'right'; ctx.fillText(`θ = ${S.theta.toFixed(2)}°`, W - fs*0.6, fs*1.4); ctx.textAlign = 'left';
+  }
+}
+let PATHTEX = null;
+function drawPath() {
+  drawFourier($('#p1'));
+  PATHTEX = makeTexture(S, 220, 3);
+  for (const [id, mode] of [['#p2', 'rcp'], ['#p3', 'lcp'], ['#p4', 'spin']]) {
+    const cv = $(id), ctx = cv.getContext('2d'), W = cv.width, R = PATHTEX.R;
+    const c2 = document.createElement('canvas'); c2.width = R; c2.height = R; const x2 = c2.getContext('2d');
+    const img = x2.createImageData(R, R); paintTexture(PATHTEX, mode, img.data); x2.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.drawImage(c2, 0, 0, W, W);
+    if (mode === 'spin') drawArrows(ctx, PATHTEX, W, 14);
+  }
+}
+
+/* ---------------- update loop ---------------- */
+let raf = 0, fullTimer = 0, dragging = false;
+function update(fast) {
+  const t0 = performance.now();
+  const R = fast ? RL : RF;
+  TEX = makeTexture(S, R, S.H);
+  if (!fast) {
+    PROBE = (S.probe && S.mode !== 'fft') ? doProbe(S.probe[0], S.probe[1]) : null;
+    renderChips(); renderProbe(); drawPath(); propMarkDirty();
+  }
+  renderMain();
+  $('#perf').textContent = `${R}×${R} grid · ${TEX.waves.length} waves per polarization · ${Math.round(performance.now() - t0)} ms`;
+}
+function schedule() {
+  if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(true); });
+  clearTimeout(fullTimer); fullTimer = setTimeout(() => update(false), 220);
+}
+
+/* ---------------- controls ---------------- */
+function setTheta(t, fromNum) {
+  S.theta = Math.max(0, Math.min(60, +t || 0));
+  $('#theta').value = S.theta; if (!fromNum) $('#thetaNum').value = S.theta.toFixed(2);
+  $('#thetaOut').textContent = S.theta.toFixed(2) + '°';
+  $$('#presets .preset').forEach(b => b.setAttribute('aria-pressed', Math.abs(+b.dataset.t - S.theta) < 0.005 ? 'true' : 'false'));
+}
+function buildPresetChips() {
+  const el = $('#presets'); el.textContent = '';
+  for (const p of PRESETS[S.N]) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'preset'; b.dataset.t = p.t;
+    b.textContent = p.t === 0 ? '0° single' : p.t + '°'; b.title = p.name;
+    b.addEventListener('click', () => { stopSweep(); setTheta(p.t); S.probe = p.probe ? [...p.probe] : S.probe; update(false); });
+    el.append(b);
+  }
+  setTheta(S.theta);
+}
+function setLattice(N) {
+  S.N = N; S.delta = DEFAULT_DELTA[N];
+  $('#delta').value = S.delta; $('#dOut').textContent = S.delta.toFixed(3).replace(/0$/, '');
+  $(`#lat${N}`).checked = true;
+  buildPresetChips();
+}
+function loadPreset(N, t, probe, scroll) {
+  stopSweep();
+  if (N !== S.N) setLattice(N);
+  setTheta(t);
+  if (S.mode === 'fft') { S.mode = 'sz'; $('#m-sz').checked = true; }
+  const need = probe ? Math.max(Math.abs(probe[0]), Math.abs(probe[1])) + 2.2 : 0;
+  if (need > S.H) { S.H = Math.min(16, Math.ceil(need*2)/2); $('#fov').value = S.H; $('#fovOut').textContent = `±${S.H} Λ`; }
+  S.probe = probe;
+  update(false);
+  if (scroll) $('#simulator').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+}
+
+$$('input[name=lat]').forEach(r => r.addEventListener('change', () => {
+  stopSweep(); const N = +r.value; setLattice(N);
+  const first = PRESETS[N][0]; setTheta(N === 3 ? 0 : first.t); S.probe = first.probe ? [...first.probe] : null; update(false);
+}));
+$('#theta').addEventListener('input', e => { stopSweep(); setTheta(e.target.value); schedule(); });
+$('#thetaNum').addEventListener('change', e => { stopSweep(); setTheta(e.target.value, true); update(false); });
+$$('input[name=mode]').forEach(r => r.addEventListener('change', () => { S.mode = r.value; update(false); }));
+$('#arrows').addEventListener('change', e => { S.arrows = e.target.checked; renderMain(); });
+$('#fov').addEventListener('input', e => { S.H = +e.target.value; $('#fovOut').textContent = `±${S.H} Λ`; schedule(); });
+const advSliders = [
+  ['#m', v => { S.m = Math.round(v); $('#mOut').textContent = S.m; }],
+  ['#amp', v => { S.A2 = v; $('#ampOut').textContent = v.toFixed(2); }],
+  ['#th0', v => { S.th0 = v; $('#th0Out').textContent = Math.round(v) + '°'; }],
+  ['#w2', v => { S.w2 = v; $('#w2Out').textContent = v.toFixed(2); }],
+  ['#delta', v => { S.delta = v; $('#dOut').textContent = v.toFixed(3); }]
+];
+for (const [id, fn] of advSliders) $(id).addEventListener('input', e => { stopSweep(); fn(+e.target.value); schedule(); });
+$('#probeCenter').addEventListener('click', () => { S.probe = [0, 0]; update(false); });
+
+function canvasXY(e) {
+  const r = mainCv.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+  return [-S.H + fx*2*S.H, S.H - fy*2*S.H];
+}
+mainCv.addEventListener('click', e => {
+  if (S.mode === 'fft') return;
+  stopSweep(); S.probe = canvasXY(e);
+  if (TEX.R !== RF) update(false); else { PROBE = doProbe(S.probe[0], S.probe[1]); renderProbe(); renderMain(); }
+});
+mainCv.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.probe = [0, 0]; update(false); } });
+mainCv.addEventListener('mousemove', e => {
+  if (!TEX || S.mode === 'fft') return;
+  const [x, y] = canvasXY(e), T = TEX;
+  const c = Math.max(0, Math.min(T.R-1, Math.floor((x + T.H)/T.dx))), r = Math.max(0, Math.min(T.R-1, Math.floor((y + T.H)/T.dx))), k = r*T.R + c;
+  $('#hover').textContent = `x ${fmt(x)} Λ  y ${fmt(y)} Λ   S = (${fmt(T.n1[k])}, ${fmt(T.n2[k])}, ${fmt(T.n3[k])})`;
+});
+
+/* sweep */
+let sweepRaf = 0, sweepStart = 0, sweepPhase = 0;
+function stopSweep() {
+  if (!sweepRaf) return;
+  cancelAnimationFrame(sweepRaf); sweepRaf = 0; $('#sweep').textContent = 'Play SLM twist sweep';
+  update(false);
+}
+$('#sweep').addEventListener('click', () => {
+  if (sweepRaf) { stopSweep(); return; }
+  const mx = S.N === 4 ? 45 : 30;
+  sweepPhase = Math.acos(Math.max(-1, Math.min(1, 1 - 2*Math.min(S.theta, mx)/mx)));
+  sweepStart = performance.now(); $('#sweep').textContent = 'Stop sweep'; PROBE = null; renderProbe();
+  const tick = now => {
+    const t = (now - sweepStart) / 1000;
+    setTheta(mx * (0.5 - 0.5*Math.cos(sweepPhase + t*TAU/28)));
+    update(true);
+    sweepRaf = requestAnimationFrame(tick);
+  };
+  sweepRaf = requestAnimationFrame(tick);
+});
+
+/* ---------------- atlas ---------------- */
+const ATLAS = [];
+function buildAtlas() {
+  const grid = $('#atlasGrid');
+  for (const N of [6, 4]) for (const p of PRESETS[N]) {
+    const card = document.createElement('article'); card.className = 'card';
+    const cv = document.createElement('canvas'); cv.width = 224; cv.height = 224; cv.setAttribute('aria-hidden', 'true');
+    const meta = document.createElement('div'); meta.className = 'meta';
+    const ang = document.createElement('div'); ang.className = 'ang'; ang.textContent = p.t + '°';
+    const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = N === 6 ? 'C6 SKYRMIONIUM' : 'C4 SKYRMION'; ang.append(tag);
+    const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = p.name;
+    const pp = document.createElement('div'); pp.className = 'pp'; pp.textContent = p.paper;
+    const cm = commensurate(N, p.t);
+    const sig = document.createElement('div'); sig.className = 'sig';
+    sig.textContent = cm.type === 'comm' ? `Σ${cm.sig} · exact angle ${cm.ang.toFixed(2)}° · L_M ${(latConst(N)/(2*Math.sin(foldTheta(N, p.t)*D2R/2))).toFixed(2)} Λ` : cm.type === 'quasi' ? `incommensurate · ${cm.fold}-fold rotational order` : 'aperiodic';
+    const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = 'Open in simulator';
+    b.addEventListener('click', () => loadPreset(N, p.t, p.probe ? [...p.probe] : null, true));
+    meta.append(ang, nm, pp, sig, b); card.append(cv, meta); grid.append(card);
+    ATLAS.push({ cv, tex: makeTexture({ ...S, N, theta: p.t, delta: DEFAULT_DELTA[N], m: 1, A2: 1, th0: 0, w2: 1 }, 200, 4.5) });
+  }
+  paintAtlas();
+}
+function paintAtlas() {
+  for (const a of ATLAS) {
+    const R = a.tex.R, c2 = document.createElement('canvas'); c2.width = R; c2.height = R; const x2 = c2.getContext('2d');
+    const img = x2.createImageData(R, R); paintTexture(a.tex, 'sz', img.data); x2.putImageData(img, 0, 0);
+    const ctx = a.cv.getContext('2d'); ctx.imageSmoothingEnabled = true; ctx.drawImage(c2, 0, 0, a.cv.width, a.cv.height);
+  }
+}
+$$('[data-see]').forEach(b => b.addEventListener('click', () => {
+  const [N, t, x, y] = b.dataset.see.split(',').map(Number);
+  loadPreset(N, t, [x, y], true);
+}));
+$('#appInt').addEventListener('click', () => { S.mode = 'int'; $('#m-int').checked = true; update(false); $('#simulator').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); });
+
+/* ---------------- graphene ---------------- */
+const G = { theta: 1.08 };
+let graRaf = 0;
+function drawGraphene() {
+  const cv = $('#gcv'), ctx = cv.getContext('2d'), W = cv.width;
+  ctx.fillStyle = TH.surface; ctx.fillRect(0, 0, W, W);
+  const th = G.theta * D2R, L = 1 / (2*Math.sin(th/2));
+  const half = Math.min(64, Math.max(9, 1.15*L)), s = W / (2*half), rd = Math.max(0.55, Math.min(2.6, 0.17*s));
+  const r3 = Math.sqrt(3), basis = [[0, 0], [0.5, r3/6]];
+  const Mj = Math.ceil(half / (r3/2)) + 2, Mi = Math.ceil(half*1.6) + 2;
+  const cols = [`rgba(${TH.arrow.join(',')},0.55)`, `rgba(${TH.acc.join(',')},0.85)`];
+  [-th/2, th/2].forEach((rot, li) => {
+    const cr = Math.cos(rot), sr = Math.sin(rot); ctx.fillStyle = cols[li];
+    for (let j = -Mj; j <= Mj; j++) for (let i = -Mi; i <= Mi; i++) for (const b of basis) {
+      const x0 = i + 0.5*j + b[0], y0 = j*r3/2 + b[1];
+      const x = x0*cr - y0*sr, y = x0*sr + y0*cr;
+      if (x < -half || x > half || y < -half || y > half) continue;
+      ctx.fillRect(W/2 + x*s - rd, W/2 - y*s - rd, 2*rd, 2*rd);
+    }
+  });
+  drawScaleBar(ctx, W, s / 0.246, 'nm');
+  const Lnm = 0.246 * L, atoms = 4 * L * L;
+  const kv = $('#gkv'); kv.textContent = '';
+  const rows = [['twist θ', G.theta.toFixed(2) + '°'], ['moiré period L', Lnm < 1000 ? Lnm.toFixed(2) + ' nm' : '—'],
+    ['atoms per moiré cell', Math.round(atoms).toLocaleString('en-US') + ' (both layers)'],
+    ['same θ in light (C6)', (latConst(6) / (2*Math.sin(th/2))).toFixed(1) + ' Λ, rewritten by the SLM'],
+    ['magic angle', Math.abs(G.theta - 1.08) < 0.03 ? 'yes: flat bands near 1.1°' : 'no (magic angle ≈ 1.1°)']];
+  for (const [a, b] of rows) { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; kv.append(dt, dd); }
+  $('#gOut').textContent = G.theta.toFixed(2) + '°';
+}
+const setG = t => { G.theta = +t; $('#gtheta').value = G.theta; if (!graRaf) graRaf = requestAnimationFrame(() => { graRaf = 0; drawGraphene(); }); };
+$('#gtheta').addEventListener('input', e => setG(e.target.value));
+$('#gMagic').addEventListener('click', () => setG(1.08));
+$('#g5').addEventListener('click', () => setG(5));
+$('#g13').addEventListener('click', () => setG(13.2));
+
+/* ---------------- propagation lab ---------------- */
+const PL = { lam: 633e-9, Lam: 250e-6, n: 512, Wd: 8e-3, w0: 1.3e-3, CH: 154 };
+PL.dx = PL.Wd / PL.n; PL.k0 = TAU / PL.lam; PL.K = TAU / PL.Lam; PL.alpha = PL.lam / PL.Lam; PL.Wc = 2*PL.CH;
+const PS = { D: 300e-6, obst: [[0, 0]], z: 0.03, spec: 'ideal', dbeta: 0, view: 'sz' };
+const ZSIDE = Array.from({ length: 121 }, (_, i) => i * 0.005);
+const ZCHART = [0, .0025, .005, .0075, .01, .015, .02, .025, .03, .04, .05, .06, .07, .08, .1, .125, .15, .2, .25, .3, .35, .4, .45, .5, .55, .6];
+let PD = null, propGen = 0, propDirty = true, propVisible = false, propTimer = 0;
+const BUF = { r: new Float64Array(PL.n*PL.n), i: new Float64Array(PL.n*PL.n), tr: new Float64Array(PL.n), ti: new Float64Array(PL.n) };
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function propSetup() {
+  const n = PL.n, dx = PL.dx, Wc = PL.Wc, o = n/2 - PL.CH;
+  const xs = new Float64Array(n); for (let i = 0; i < n; i++) xs[i] = (i - n/2)*dx;
+  const env = xs.map(x => Math.exp(-x*x / (PL.w0*PL.w0)));
+  let jit = null; if (PS.spec === 'jitter') { const rnd = mulberry(11); jit = Array.from({ length: 2*S.N }, () => 1 + 0.08*(2*rnd() - 1)); }
+  const waves = buildWaves(S, PL.K, jit);
+  const F = sumWaves(waves, xs, xs, S.delta, env, env);
+  // unobstructed crop → tracked masks
+  const C = { Rre: new Float64Array(Wc*Wc), Rim: new Float64Array(Wc*Wc), Lre: new Float64Array(Wc*Wc), Lim: new Float64Array(Wc*Wc) };
+  let mr = 0, mi = 0;
+  for (let r = 0; r < Wc; r++) for (let c = 0; c < Wc; c++) {
+    const k = (o + r)*n + o + c, j = r*Wc + c;
+    C.Rre[j] = F.Rre[k]; C.Rim[j] = F.Rim[k]; C.Lre[j] = F.Lre[k]; C.Lim[j] = F.Lim[k];
+    mr = Math.max(mr, Math.abs(F.Rre[k])); mi = Math.max(mi, Math.abs(F.Rim[k]));
+  }
+  const st0 = stokes(C, Wc*Wc), q0 = solid(st0.n1, st0.n2, st0.n3, Wc, Wc);
+  const realR = mi < 1e-6*mr, sign = new Uint8Array(Wc*Wc);
+  for (let k = 0; k < Wc*Wc; k++) sign[k] = realR ? (C.Rre[k] > 0 ? 1 : 0) : (st0.n3[k] > 0 ? 1 : 0);
+  const tracked = PS.obst.length ? PS.obst : [[0, 0]];
+  const masks = tracked.map(([x, y]) => {
+    const c = Math.max(0, Math.min(Wc-1, Math.round(x/dx) + PL.CH)), r = Math.max(0, Math.min(Wc-1, Math.round(y/dx) + PL.CH));
+    const res = regionCharges(sign, q0, Wc, r*Wc + c);
+    const mask = new Uint8Array(Wc*Wc); let ref = 0, kind = 'domain';
+    if (!res.open && res.area < 0.2*Wc*Wc) { for (let k = 0; k < Wc*Wc; k++) mask[k] = (res.lab[k] === 1 || res.lab[k] === 3) ? 1 : 0; ref = res.total; }
+    else {
+      kind = 'disk'; const rr = Math.max(PS.D/2, 0.4*PL.Lam) / dx;
+      for (let i = 0; i < Wc; i++) for (let j = 0; j < Wc; j++) if ((i - r)**2 + (j - c)**2 <= rr*rr) mask[i*Wc + j] = 1;
+      for (let i = 0; i < Wc-1; i++) for (let j = 0; j < Wc-1; j++) if (mask[i*Wc + j]) ref += q0[i*(Wc-1) + j];
+    }
+    return { mask, ref, x, y, kind };
+  });
+  // obstacles
+  if (PS.obst.length) {
+    const R2 = (PS.D/2)**2, soft = dx;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      let t = 1;
+      for (const [ox, oy] of PS.obst) {
+        const d = Math.sqrt((xs[c] - ox)**2 + (xs[r] - oy)**2) - PS.D/2;
+        if (d < soft) t *= d <= -soft ? 0 : (d + soft) / (2*soft);
+      }
+      if (t < 1) { const k = r*n + c; F.Rre[k] *= t; F.Rim[k] *= t; F.Lre[k] *= t; F.Lim[k] *= t; }
+    }
+  }
+  fft2(F.Rre, F.Rim, n, false); fft2(F.Lre, F.Lim, n, false);
+  let mx = 0; for (let k = 0; k < n*n; k++) { const v = F.Rre[k]**2 + F.Rim[k]**2 + F.Lre[k]**2 + F.Lim[k]**2; if (v > mx) mx = v; }
+  const bl = []; for (let k = 0; k < n*n; k++) { const v = F.Rre[k]**2 + F.Rim[k]**2 + F.Lre[k]**2 + F.Lim[k]**2; if (v > mx*1e-14) bl.push(k); }
+  const bins = Int32Array.from(bl), dkz = new Float64Array(bins.length), par = new Int8Array(bins.length), colOf = new Int32Array(bins.length);
+  const used = new Uint8Array(n);
+  for (let b = 0; b < bins.length; b++) {
+    const k = bins[b], r = (k / n) | 0, c = k - r*n;
+    const fx = c < n/2 ? c : c - n, fy = r < n/2 ? r : r - n;
+    const kx = TAU*fx/PL.Wd, ky = TAU*fy/PL.Wd, kp2 = kx*kx + ky*ky;
+    dkz[b] = kp2 < PL.k0*PL.k0 ? -kp2 / (PL.k0 + Math.sqrt(PL.k0*PL.k0 - kp2)) : 0;
+    par[b] = (r & 1) ? -1 : 1; colOf[b] = c; used[c] = 1;
+  }
+  const usedCols = []; for (let c = 0; c < n; c++) if (used[c]) usedCols.push(c);
+  PD = { SRr: F.Rre, SRi: F.Rim, SLr: F.Lre, SLi: F.Lim, bins, dkz, par, colOf, usedCols, masks, side: new Float32Array(ZSIDE.length*Wc), sideDone: 0, chart: [] };
+}
+function fieldAt(z) {
+  const n = PL.n, Wc = PL.Wc, o = n/2 - PL.CH, f = fftN(n), { bins, dkz, usedCols } = PD;
+  const out = {};
+  for (const [sr, si, key] of [[PD.SRr, PD.SRi, 'R'], [PD.SLr, PD.SLi, 'L']]) {
+    const Fr = BUF.r, Fi = BUF.i; Fr.fill(0); Fi.fill(0);
+    for (let b = 0; b < bins.length; b++) { const k = bins[b], ph = dkz[b]*z, c = Math.cos(ph), s = Math.sin(ph); Fr[k] = sr[k]*c - si[k]*s; Fi[k] = sr[k]*s + si[k]*c; }
+    const tr = BUF.tr, ti = BUF.ti;
+    for (const col of usedCols) { for (let r = 0; r < n; r++) { tr[r] = Fr[r*n + col]; ti[r] = Fi[r*n + col]; } f(tr, ti, true); for (let r = 0; r < n; r++) { Fr[r*n + col] = tr[r]; Fi[r*n + col] = ti[r]; } }
+    const Or = new Float64Array(Wc*Wc), Oi = new Float64Array(Wc*Wc);
+    for (let rr = 0; rr < Wc; rr++) {
+      const r = o + rr, vr = Fr.subarray(r*n, r*n + n), vi = Fi.subarray(r*n, r*n + n); f(vr, vi, true);
+      for (let cc = 0; cc < Wc; cc++) { Or[rr*Wc + cc] = vr[o + cc]; Oi[rr*Wc + cc] = vi[o + cc]; }
+    }
+    out[key] = [Or, Oi];
+  }
+  const ph = PS.dbeta * z, c = Math.cos(ph), s = Math.sin(ph), [Lr, Li] = out.L;
+  if (ph !== 0) for (let k = 0; k < Wc*Wc; k++) { const a = Lr[k], b = Li[k]; Lr[k] = a*c - b*s; Li[k] = a*s + b*c; }
+  return { Rre: out.R[0], Rim: out.R[1], Lre: Lr, Lim: Li };
+}
+function sideColumn(i) {
+  const n = PL.n, Wc = PL.Wc, o = n/2 - PL.CH, z = ZSIDE[i], f = fftN(n), { bins, dkz, par, colOf } = PD;
+  const lr = new Float64Array(n), li = new Float64Array(n), mr = new Float64Array(n), mi = new Float64Array(n);
+  for (let b = 0; b < bins.length; b++) {
+    const k = bins[b], ph = dkz[b]*z, c = Math.cos(ph)*par[b], s = Math.sin(ph)*par[b], col = colOf[b];
+    lr[col] += PD.SRr[k]*c - PD.SRi[k]*s; li[col] += PD.SRr[k]*s + PD.SRi[k]*c;
+    mr[col] += PD.SLr[k]*c - PD.SLi[k]*s; mi[col] += PD.SLr[k]*s + PD.SLi[k]*c;
+  }
+  f(lr, li, true); f(mr, mi, true);
+  let mx = 0; const S0 = new Float64Array(Wc);
+  for (let j = 0; j < Wc; j++) { const a = lr[o+j], b = li[o+j], c = mr[o+j], d = mi[o+j]; S0[j] = a*a + b*b + c*c + d*d; if (S0[j] > mx) mx = S0[j]; }
+  for (let j = 0; j < Wc; j++) {
+    const a = lr[o+j], b = li[o+j], c = mr[o+j], d = mi[o+j];
+    PD.side[i*Wc + j] = S0[j] > mx*1e-6 ? (a*a + b*b - c*c - d*d) / S0[j] : 0;
+  }
+}
+function trackAt(z) {
+  const Wc = PL.Wc, f = fieldAt(z), st = stokes(f, Wc*Wc), q = solid(st.n1, st.n2, st.n3, Wc, Wc);
+  const vals = PD.masks.map(m => { let s = 0; for (let i = 0; i < Wc-1; i++) for (let j = 0; j < Wc-1; j++) if (m.mask[i*Wc + j]) s += q[i*(Wc-1) + j]; return s; });
+  return { f, st, q, vals };
+}
+const SERIES = () => [rgb(TH.acc), TH.s2, TH.s3];
+function renderTransverse() {
+  if (!PD) return;
+  const Wc = PL.Wc, cv = $('#ptrans'), ctx = cv.getContext('2d'), W = cv.width;
+  const { st, vals } = trackAt(PS.z);
+  const c2 = document.createElement('canvas'); c2.width = Wc; c2.height = Wc; const x2 = c2.getContext('2d');
+  const img = x2.createImageData(Wc, Wc), d = img.data;
+  for (let r = 0; r < Wc; r++) for (let c = 0; c < Wc; c++) {
+    const k = r*Wc + c, o = ((Wc - 1 - r)*Wc + c) << 2;
+    if (PS.view === 'spin') spin(st.n1[k], st.n2[k], st.n3[k], d, o);
+    else if (PS.view === 'int') inf(Math.pow(st.s0[k] / (st.s0max || 1), 0.55), d, o);
+    else if (st.s0[k] <= st.s0max*1e-6) { const m = TH.mid; d[o] = m[0]; d[o+1] = m[1]; d[o+2] = m[2]; d[o+3] = 255; }
+    else div(st.n3[k], C_S, C_N, d, o);
+  }
+  const ser = SERIES().map(s => { const t = document.createElement('canvas').getContext('2d'); t.fillStyle = s; t.fillRect(0,0,1,1); return t.getImageData(0,0,1,1).data; });
+  PD.masks.forEach((m, mi) => {
+    const col = ser[mi % ser.length];
+    for (let r = 1; r < Wc-1; r++) for (let c = 1; c < Wc-1; c++) {
+      const k = r*Wc + c; if (!m.mask[k]) continue;
+      if (!m.mask[k-1] || !m.mask[k+1] || !m.mask[k-Wc] || !m.mask[k+Wc]) { const o = ((Wc - 1 - r)*Wc + c) << 2; d[o] = col[0]; d[o+1] = col[1]; d[o+2] = col[2]; }
+    }
+  });
+  x2.putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = true; ctx.drawImage(c2, 0, 0, W, W);
+  const pxm = W / (Wc*PL.dx);
+  ctx.setLineDash([W/100, W/140]); ctx.lineWidth = W/280; ctx.strokeStyle = TH.fg;
+  for (const [ox, oy] of PS.obst) { ctx.beginPath(); ctx.arc(W/2 + ox*pxm, W/2 - oy*pxm, PS.D/2*pxm, 0, TAU); ctx.stroke(); }
+  ctx.setLineDash([]);
+  drawScaleBar(ctx, W, pxm*1e-3, 'mm', 1);
+  const fs = Math.round(W/40); ctx.font = `500 ${fs}px "IBM Plex Mono", monospace`; ctx.fillStyle = TH.surface; ctx.globalAlpha = 0.85;
+  const lbl = `z = ${(PS.z*100).toFixed(1)} cm`; const tw = ctx.measureText(lbl).width;
+  ctx.fillRect(W - tw - fs*1.6, fs*0.6, tw + fs, fs*1.7); ctx.globalAlpha = 1; ctx.fillStyle = TH.fg; ctx.fillText(lbl, W - tw - fs*1.1, fs*1.85);
+  const tn = $('#trackNow'); tn.textContent = '';
+  PD.masks.forEach((m, i) => {
+    const row = document.createElement('div'); const sw = document.createElement('span'); sw.className = 'swatch'; sw.style.background = SERIES()[i % 3];
+    const name = PS.obst.length ? `Blocked structure ${i + 1}` : 'Centre structure';
+    row.append(sw, document.createTextNode(`${name}: N_sk = ${fmt(vals[i])} at this z (unblocked value ${fmt(m.ref)}${m.kind === 'disk' ? ', disk region' : ''})`));
+    tn.append(row);
+  });
+}
+function plotFrame(ctx, W, H, m, xr, yr, xt, yt, xl, yl) {
+  ctx.fillStyle = TH.surface; ctx.fillRect(0, 0, W, H);
+  const fs = Math.round(W/56); ctx.font = `400 ${fs}px "IBM Plex Mono", monospace`; ctx.fillStyle = TH.muted; ctx.strokeStyle = TH.line; ctx.lineWidth = 1;
+  const X = v => m.l + (v - xr[0]) / (xr[1] - xr[0]) * (W - m.l - m.r), Y = v => H - m.b - (v - yr[0]) / (yr[1] - yr[0]) * (H - m.t - m.b);
+  ctx.textAlign = 'center'; for (const v of xt) { ctx.beginPath(); ctx.moveTo(X(v), m.t); ctx.lineTo(X(v), H - m.b); ctx.stroke(); ctx.fillText(xl(v), X(v), H - m.b + fs*1.35); }
+  ctx.textAlign = 'right'; for (const v of yt) { ctx.beginPath(); ctx.moveTo(m.l, Y(v)); ctx.lineTo(W - m.r, Y(v)); ctx.stroke(); ctx.fillText(yl(v), m.l - fs*0.5, Y(v) + fs*0.35); }
+  ctx.textAlign = 'left';
+  return { X, Y, fs };
+}
+function drawSide() {
+  const cv = $('#pside'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height, m = { l: 58, r: 34, t: 24, b: 30 }, Wc = PL.Wc;
+  const xmm = Wc*PL.dx/4*1e3;
+  const { X, Y, fs } = plotFrame(ctx, W, H, m, [0, 60], [-xmm, xmm], [0, 10, 20, 30, 40, 50, 60], [-1, -0.5, 0, 0.5, 1], v => v + (v === 60 ? ' cm' : ''), v => v + ' mm');
+  if (PD) {
+    const nz = ZSIDE.length, c2 = document.createElement('canvas'); c2.width = nz; c2.height = Wc; const x2 = c2.getContext('2d');
+    const img = x2.createImageData(nz, Wc), d = img.data;
+    for (let i = 0; i < nz; i++) for (let j = 0; j < Wc; j++) {
+      const o = ((Wc - 1 - j)*nz + i) << 2;
+      if (i < PD.sideDone) div(PD.side[i*Wc + j], C_S, C_N, d, o); else { d[o+3] = 0; }
+    }
+    x2.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(c2, 0, Wc/4, nz, Wc/2, X(0), Y(xmm), X(60) - X(0), Y(-xmm) - Y(xmm));
+    for (const [ox, oy] of PS.obst) {
+      const hc = (PS.D/2)**2 - oy*oy; if (hc <= 0) continue; const h = Math.sqrt(hc);
+      ctx.fillStyle = TH.fg; ctx.fillRect(X(0) - 3, Y((ox + h)*1e3), 6, Y((ox - h)*1e3) - Y((ox + h)*1e3));
+    }
+  }
+  ctx.strokeStyle = rgb(TH.acc); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(PS.z*100), m.t); ctx.lineTo(X(PS.z*100), H - m.b); ctx.stroke();
+  ctx.fillStyle = TH.fg; ctx.font = `500 ${fs}px "IBM Plex Mono", monospace`; ctx.fillText('Side view: S_z along y = 0', m.l, m.t - fs*0.6);
+}
+function drawChart() {
+  const cv = $('#pchart'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height, m = { l: 58, r: 34, t: 24, b: 30 };
+  const refs = PD ? PD.masks.map(k => k.ref) : [];
+  const all = PD ? PD.chart.flatMap(c => c.vals).concat(refs) : [];
+  const rLo = Math.min(0, ...refs), rHi = Math.max(1, ...refs);
+  let lo = Math.max(rLo - 1.5, Math.min(-0.25, ...all)), hi = Math.min(rHi + 1.5, Math.max(1.25, ...all)); lo = Math.floor(lo*2)/2 - 0.1; hi = Math.ceil(hi*2)/2 + 0.1;
+  const span = hi - lo, st = span > 6 ? 2 : span > 3 ? 1 : 0.5, yt = []; for (let v = Math.ceil(lo/st)*st; v <= hi; v += st) yt.push(+v.toFixed(2));
+  const { X, Y, fs } = plotFrame(ctx, W, H, m, [0, 60], [lo, hi], [0, 10, 20, 30, 40, 50, 60], yt, v => v + (v === 60 ? ' cm' : ''), v => (v > 0 ? '+' : '') + v);
+  ctx.fillStyle = TH.fg; ctx.font = `500 ${fs}px "IBM Plex Mono", monospace`; ctx.fillText('Skyrmion number of tracked structures vs z', m.l, m.t - fs*0.6);
+  if (PS.obst.length) {
+    const zh = PS.D / (2*PL.alpha) * 100;
+    if (zh < 60) { ctx.setLineDash([5, 5]); ctx.strokeStyle = TH.muted; ctx.beginPath(); ctx.moveTo(X(zh), m.t); ctx.lineTo(X(zh), H - m.b); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = TH.muted; ctx.font = `400 ${fs}px "IBM Plex Mono", monospace`; ctx.fillText('D/2α', X(zh) + 4, m.t + fs*1.2); }
+  }
+  ctx.strokeStyle = rgb(TH.acc); ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X(PS.z*100), m.t); ctx.lineTo(X(PS.z*100), H - m.b); ctx.stroke(); ctx.globalAlpha = 1;
+  if (!PD) return;
+  const ser = SERIES();
+  PD.masks.forEach((mk, i) => {
+    ctx.setLineDash([3, 4]); ctx.strokeStyle = ser[i % 3]; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(X(0), Y(mk.ref)); ctx.lineTo(X(60), Y(mk.ref)); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    const cl = v => Math.max(lo, Math.min(hi, v));
+    ctx.save(); ctx.beginPath(); ctx.rect(m.l, m.t, W - m.l - m.r, H - m.t - m.b); ctx.clip();
+    ctx.lineWidth = 2.4; ctx.beginPath();
+    PD.chart.forEach((c, j) => { const x = X(c.z*100), y = Y(cl(c.vals[i])); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = ser[i % 3];
+    for (const c of PD.chart) {
+      const v = c.vals[i], x = X(c.z*100);
+      if (v < lo || v > hi) { const y = Y(cl(v)), s = v < lo ? 1 : -1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 5, y - 8*s); ctx.lineTo(x + 5, y - 8*s); ctx.closePath(); ctx.fill(); }
+      else { ctx.beginPath(); ctx.arc(x, Y(v), 2.8, 0, TAU); ctx.fill(); }
+    }
+  });
+}
+function renderPKV() {
+  const kv = $('#pkv'); kv.textContent = '';
+  const zh = PS.D / (2*PL.alpha);
+  const rows = [['wavelength λ', '633 nm (assumed)'], ['lattice period Λ', '250 µm (assumed)'], ['beam tilt α = λ/Λ', (PL.alpha*1e3).toFixed(2) + ' mrad'],
+    ['overlap length w₀/α', (PL.w0/PL.alpha*100).toFixed(0) + ' cm'], ['shadow length D/2α', (zh*100).toFixed(1) + ' cm'],
+    ['spectrum', PS.spec === 'ideal' ? 'all beamlets on one ring: equal k_z' : 'beamlet radii jittered ±8%: unequal k_z'],
+    ['helicity drift', PS.dbeta ? `${PS.dbeta} rad/m → ${(PS.dbeta*0.5/Math.PI).toFixed(2)}π rotation by 50 cm` : 'off']];
+  for (const [a, b] of rows) { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; kv.append(dt, dd); }
+}
+function propRun() {
+  const g = ++propGen; propDirty = false;
+  $('#pprog').textContent = 'Propagating…';
+  setTimeout(() => {
+    if (g !== propGen) return;
+    propSetup(); renderTransverse(); drawSide(); drawChart(); renderPKV();
+    let i = 0, j = 0;
+    const sideStep = () => {
+      if (g !== propGen) return;
+      const t0 = performance.now(); while (i < ZSIDE.length && performance.now() - t0 < 14) { sideColumn(i); i++; }
+      PD.sideDone = i; drawSide();
+      $('#pprog').textContent = `Side view ${Math.round(100*i/ZSIDE.length)}%`;
+      if (i < ZSIDE.length) setTimeout(sideStep, 0); else setTimeout(chartStep, 0);
+    };
+    const chartStep = () => {
+      if (g !== propGen) return;
+      const z = ZCHART[j]; PD.chart.push({ z, vals: trackAt(z).vals }); j++; drawChart();
+      $('#pprog').textContent = j < ZCHART.length ? `Tracking skyrmion number ${j}/${ZCHART.length}` : `Done: skyrmion number tracked through ${ZCHART.length} planes from 0 to 60 cm.`;
+      if (j < ZCHART.length) setTimeout(chartStep, 0);
+    };
+    setTimeout(sideStep, 0);
+  }, 30);
+}
+function propMarkDirty() { propDirty = true; if (propVisible) { clearTimeout(propTimer); propTimer = setTimeout(() => { if (!sweepRaf) propRun(); }, 450); } }
+let zRaf = 0;
+$('#pz').addEventListener('input', e => {
+  PS.z = +e.target.value / 100; $('#zOut').textContent = (+e.target.value).toFixed(1) + ' cm';
+  if (!zRaf) zRaf = requestAnimationFrame(() => { zRaf = 0; renderTransverse(); drawSide(); drawChart(); });
+});
+$$('input[name=pview]').forEach(r => r.addEventListener('change', () => { PS.view = r.value; renderTransverse(); }));
+$$('input[name=obs]').forEach(r => r.addEventListener('change', () => {
+  const v = +r.value, a = PL.Lam * latConst(S.N);
+  PS.obst = v === 0 ? [] : v === 1 ? [[0, 0]] : [[0, 0], [a, 0]];
+  propRun();
+}));
+$$('input[name=spec]').forEach(r => r.addEventListener('change', () => { PS.spec = r.value; renderPKV(); propRun(); }));
+$('#pD').addEventListener('input', e => { PS.D = +e.target.value * 1e-6; $('#dOutP').textContent = e.target.value + ' µm'; renderPKV(); clearTimeout(propTimer); propTimer = setTimeout(propRun, 350); });
+$('#pdb').addEventListener('input', e => { PS.dbeta = +e.target.value; $('#dbOut').textContent = PS.dbeta + ' rad/m'; renderPKV(); if (!zRaf) zRaf = requestAnimationFrame(() => { zRaf = 0; renderTransverse(); }); });
+$('#ptrans').addEventListener('click', e => {
+  const cv = e.currentTarget, r = cv.getBoundingClientRect(), half = PL.Wc*PL.dx/2;
+  const x = -half + (e.clientX - r.left) / r.width * 2*half, y = half - (e.clientY - r.top) / r.height * 2*half;
+  const hit = PS.obst.findIndex(([ox, oy]) => Math.hypot(ox - x, oy - y) < PS.D/2);
+  if (hit >= 0) PS.obst.splice(hit, 1); else { if (PS.obst.length >= 3) PS.obst.shift(); PS.obst.push([x, y]); }
+  $$('input[name=obs]').forEach(i => i.checked = false);
+  propRun();
+});
+try {
+  new IntersectionObserver(es => { for (const e of es) { propVisible = e.isIntersecting; if (propVisible && propDirty) propRun(); } }, { rootMargin: '300px' }).observe($('#propagation'));
+} catch (e) { propVisible = true; }
+
+/* ---------------- theme changes ---------------- */
+function rethemeAll() {
+  readTheme(); renderMain(); drawPath(); paintAtlas(); drawGraphene();
+  if (PD) { renderTransverse(); drawSide(); drawChart(); }
+}
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rethemeAll); } catch (e) {}
+new MutationObserver(rethemeAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+/* ---------------- boot ---------------- */
+readTheme();
+buildPresetChips();
+update(false);
+buildAtlas();
+drawGraphene();
+renderPKV(); drawSide(); drawChart();
+setTimeout(() => { if (propDirty) propRun(); }, 700);
+})();
+</script>
+</body>
+</html>
